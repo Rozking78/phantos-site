@@ -235,7 +235,7 @@ function setupViews(meta,decode){
       const file=await new Response(stream).arrayBuffer();
       const length=new DataView(file).getUint32(0,true);
       const data=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,length)));
-      if(data.digest!==meta.digest || !data.moments.length || !data.fixtures.length ||
+      if(data.digest!==meta.sourceDigest || !data.moments.length || !data.fixtures.length ||
         data.rate<=0 || data.frames*data.fixtures.length*width!==file.byteLength-length-4)throw Error();
       const points=data.tracks.map(()=>[]);
       data.moments.forEach(([t,entries])=>{
@@ -528,7 +528,7 @@ async function openFilm() {
       } finally {clearTimeout(limit);}
     }
   }
-  const meta=JSON.parse(new TextDecoder().decode(await decode(0)));
+  const meta=JSON.parse(new TextDecoder().decode(await decode('light-v3')));
   byId('title').textContent=meta.title;
   byId('place').textContent=meta.subtitle;
   byId('place').hidden=false;
@@ -540,12 +540,12 @@ async function openFilm() {
   byId('goMain').hidden=false;
   film.hidden=false;
   setupViews(meta,decode);
-  decode('poster').then(data=>{film.poster=URL.createObjectURL(new Blob([data],{type:'image/jpeg'}));}).catch(()=>{});
+  decode('poster-v3').then(data=>{film.poster=URL.createObjectURL(new Blob([data],{type:'image/jpeg'}));}).catch(()=>{});
   const blocks=new Map();
   const load=i=>{
     const old=blocks.get(i);
     blocks.delete(i);
-    const task=old || decode(i+1).then(data=>new Blob([data]));
+    const task=old || decode('light3-'+(i+1)).then(data=>new Blob([data]));
     blocks.set(i,task);
     if(blocks.size>3)blocks.delete(blocks.keys().next().value);
     task.catch(()=>{if(blocks.get(i)===task)blocks.delete(i);});
@@ -661,7 +661,7 @@ async function openFilm() {
     if(!('serviceWorker' in navigator) || !window.ReadableStream || location.search.includes('file=1'))return false;
     const sw=navigator.serviceWorker;
     const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-    const worker=new URL('ranges-v2.js',location.href);
+    const worker=new URL('ranges-v3.js',location.href);
     await sw.register(worker.href,{scope:'./'});
     const start=Date.now();
     while(!sw.controller || sw.controller.scriptURL!==worker.href){
@@ -683,7 +683,7 @@ async function openFilm() {
   const token=await Promise.race([stream().catch(()=>false),sleep(4000).then(()=>false)]);
   if(token){
     prepare.hidden=false;
-    attach('film.mp4?session='+token,'stream');
+    attach('light-v3.mp4?session='+token,'stream');
   }else await full(true);
 }
 openFilm().catch(()=>fail('Couldn’t open this screening. Check the full link and retry.'));
