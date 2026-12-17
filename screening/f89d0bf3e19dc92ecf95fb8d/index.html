@@ -48,15 +48,136 @@ a{text-underline-offset:4px}
 #controls button:hover,#save:hover{border-color:var(--cyan)}
 #controls:not(:has(> :not([hidden]))){display:none}
 .stage:has(video[hidden]){display:none}
+#room{--bg:#0c1116;--line:#29323b;--panel:#151c23;--muted:#a4b2c1;--accent:#76e7d0;--mono:ui-monospace,SFMono-Regular,Menlo,monospace;position:relative;isolation:isolate}
+#room button{margin:0;border:1px solid var(--line);border-radius:7px;min-height:44px;min-width:44px;padding:0 14px;line-height:1.2;font-size:14px;font-weight:550;display:inline-flex;justify-content:center;align-items:center;gap:.4em}
+#room button:disabled{opacity:.38;cursor:default}
+#room button[aria-pressed=true]{background:#193c3a;color:var(--accent);border-color:#367c73}
+#tools,#dock,.band,.floor,#cueTitle{display:flex;align-items:center;gap:10px}
+#tools{justify-content:space-between;padding:0 0 10px}
+#views{display:flex;gap:6px}
+#room #expand,#room #run,#room #audio{padding:0;width:44px;flex-shrink:0}
+#expand[aria-pressed=true] svg path{d:path("M2 7H7V2m5 0v5h6M7 18v-5H2m16 0h-6v5")}
+#room[data-view=clean]:not(.wide) #dock{display:none}
+#room:not([data-view=clean]) .stage{min-height:400px}
+#room:not([data-view=clean]) video{pointer-events:none}
+.monitor,#waiting{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:1;min-width:0}
+#waiting{align-items:center;justify-content:center;gap:18px;color:var(--muted);z-index:2}
+.band{padding:7px 15px;background:var(--panel);border-bottom:1px solid var(--line);min-height:56px}
+.band strong{font-weight:650;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ranking,#mark{font-size:13px;flex:1;color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mark{font-size:15px;color:#f2c587}
+#room #back,#room #forward{font-size:26px;width:44px;line-height:1}
+#room #compact{font-size:13px}
+#list{overflow:auto;overflow-anchor:none;flex:1;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-color:#475963 var(--bg)}
+#listHeight{width:100%;position:relative}
+#grid{position:sticky;top:0;display:block;width:100%}
+.floor,#cueTitle{font:12px/1.5 var(--mono);color:var(--muted);padding:9px 15px;border-top:1px solid var(--line);justify-content:space-between}
+.floor b{color:var(--accent);font-weight:500}
+#scoreArea{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);flex:1;min-height:0}
+#timeline{position:relative;min-height:0}
+#roll{position:absolute;inset:0;width:100%;height:100%;display:block}
+#cuePane{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;min-height:0;min-width:0}
+#cueTitle{font-size:12px;padding:2px 0 12px;border:0;color:var(--accent);text-transform:uppercase;letter-spacing:.065em}
+#cues{overflow:auto;flex:1;min-height:0;overflow-anchor:none;scrollbar-color:#475963 var(--bg);overscroll-behavior:contain}
+.cue{border-left:3px solid var(--tone);padding:10px 12px;background:#161e27;border-radius:0 6px 6px 0;margin-bottom:7px;overflow-wrap:anywhere}
+.cue b{display:block;line-height:1.15;font-weight:600;font-size:clamp(16px,1.7vw,26px);letter-spacing:-.02em;margin:5px 0 8px}
+.cue small{color:var(--tone);font-size:13px}
+.cue span{font:12px/1.5 var(--mono);color:#bdcad5;display:block}
+#room #nextCue{margin-top:10px;display:grid;gap:4px;grid-template-columns:minmax(0,1fr);justify-items:start;padding:10px 12px;min-height:58px}
+#nextTime{color:var(--muted);font:12px var(--mono)}
+#nextText{max-width:100%;width:100%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#dock{gap:12px;padding:10px 0 0;font:13px var(--mono)}
+#dock input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--accent)}
+#dock svg{color:var(--ink)}
+#room.wide{position:fixed;inset:0;width:100%;height:100%;height:100dvh;z-index:30;background:#050809;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#room.wide .stage{width:100%;flex:1;min-height:0;height:auto;aspect-ratio:auto;border:none;border-radius:0}
+#room.wide #tools,#room.wide #dock{padding:8px 12px;z-index:4;flex-shrink:0}
+#room.wide[data-view=clean] #tools,#room.wide[data-view=clean] #dock{position:absolute;left:0;right:0;background:#05090de8;transition:opacity .18s}
+#room.wide[data-view=clean] #tools{top:env(safe-area-inset-top)}
+#room.wide[data-view=clean] #dock{bottom:env(safe-area-inset-bottom)}
+#room.wide.idle[data-view=clean] #tools,#room.wide.idle[data-view=clean] #dock{opacity:0;pointer-events:none}
+#room.wide.idle[data-view=clean]{cursor:none}
+body:has(#room.wide){overflow:hidden}
+#room[data-view=fixtures]~#controls #play,#room[data-view=gpw]~#controls #play{display:none}
+@media(max-width:760px){
+#room:not([data-view=clean]):not(.wide) .stage{aspect-ratio:auto;height:clamp(360px,62svh,650px);min-height:0}
+#views{gap:4px;flex:1}#tools{gap:6px}#room #views button{font-size:clamp(11px,3.2vw,14px);padding:0 5px;flex:auto;white-space:nowrap}
+#room.wide #tools,#room.wide #dock{padding:5px 6px}
+#scoreArea{grid-template-columns:minmax(0,1fr);grid-template-rows:44% minmax(0,1fr)}
+#cuePane{border:0;border-top:1px solid var(--line);padding:8px}
+#cueTitle{padding:0 0 6px}.cue{padding:7px 10px}.cue b{margin:3px 0 4px}.cue small,.cue span{font-size:11px}
+#room #nextCue{min-height:44px;margin-top:5px;padding:5px 9px;gap:2px;font-size:12px}
+.band{padding:5px 7px;gap:7px}.band strong{font-size:14px}#mark,#ranking{font-size:12px}
+#room #compact{font-size:12px;padding:0 8px}.floor,#cueTitle{font-size:10px}.floor{padding:8px}
+#dock{gap:7px;font-size:11px}
+}
+@media(max-width:370px){#room #views button{white-space:normal}#ranking{visibility:hidden}.floor{font-size:9px}}
+@media(orientation:landscape) and (max-height:540px){
+#room:not(.wide) #tools{padding:5px 8px}
+#room:not(.wide) .stage{height:calc(100svh - 54px)}
+#room:not([data-view=clean]):not(.wide) .stage{min-height:0;height:calc(100svh - 108px)}
+#room.wide #tools,#room.wide #dock,#dock{padding:4px 8px}
+#scoreArea{grid-template-columns:1fr minmax(220px,42%);grid-template-rows:1fr}
+.band{min-height:44px;padding:0 8px}#cuePane{padding:6px}#cueTitle{padding:0 0 3px}
+.floor{padding:4px 8px;font-size:10px}#room #nextCue{min-height:44px;padding:3px 8px;font-size:12px;margin-top:4px}
+}
 </style>
 </head>
 <body>
 <main>
 <header><div class="brand"><svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 22V2h13a6 6 0 0 1 0 12H7v-4h8a2 2 0 0 0 0-4H7M7 18h8c5 0 9-4 9-10"/></svg>Phantos</div><span>Private screening</span></header>
 <div class="title"><div><h1 id="title">Screening room</h1><div id="place" hidden></div></div><div class="clock" hidden><b id="current">0:00</b> / <span id="end"></span></div></div>
-<div class="stage">
-<video id="film" hidden controls playsinline webkit-playsinline preload="auto" aria-describedby="notice"></video>
+<div id="room" data-view="clean">
+  <div id="tools" hidden>
+    <div id="views" role="group" aria-label="Screening view">
+      <button type="button" data-view="clean" aria-pressed="true">Clean feed</button>
+      <button type="button" data-view="fixtures" aria-pressed="false">Active fixtures</button>
+      <button type="button" data-view="gpw" aria-pressed="false">GPW focus</button>
+    </div>
+    <button id="expand" aria-label="Enter full screen" title="Full screen" aria-pressed="false">
+      <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2H2v5m11-5h5v5M2 13v5h5m6 0h5v-5"/></svg>
+    </button>
+  </div>
+  <div class="stage">
+    <video id="film" hidden controls playsinline webkit-playsinline preload="auto" aria-describedby="notice"></video>
+    <section id="meterView" class="monitor" aria-label="Active fixture outputs" hidden>
+      <div class="band">
+        <strong id="liveCount">Active fixtures</strong>
+        <span id="ranking">Highest first</span>
+        <button id="compact" aria-pressed="false">Compact</button>
+      </div>
+      <div id="list" tabindex="0" role="region" aria-label="All nonzero fixture outputs in descending order. Scroll for more fixtures.">
+        <div id="listHeight"><canvas id="grid" role="img" aria-label="Active fixtures"></canvas></div>
+      </div>
+      <div class="floor"><span id="range">Fixture levels</span><span>Score replay · <b class="pos"></b></span></div>
+    </section>
+    <section id="focusView" class="monitor" aria-label="GPW following the current event" hidden>
+      <div class="band">
+        <strong>GPW 1</strong><span id="mark"></span>
+        <button id="back" aria-label="Previous GPW event" title="Previous event">‹</button>
+        <button id="forward" aria-label="Next GPW event" title="Next event">›</button>
+      </div>
+      <div id="scoreArea">
+        <div id="timeline"><canvas id="roll" aria-label="GPW events by track around the playhead" role="img"></canvas></div>
+        <div id="cuePane">
+          <div id="cueTitle"><span>Current event</span><time id="cueTime"></time></div>
+          <div id="cues" tabindex="0" aria-label="Current GPW events"></div>
+          <button id="nextCue"><span id="nextTime"></span><span id="nextText"></span></button>
+        </div>
+      </div>
+      <div class="floor"><span id="step"></span><span>Score replay · <b class="pos"></b></span></div>
+    </section>
+    <div id="waiting" hidden><span role="status" id="detailStatus">Opening view…</span><button id="again" hidden>Try again</button></div>
+  </div>
+  <div id="dock" hidden>
+    <button id="run" aria-label="Play">▶</button>
+    <time id="stamp">0:00</time>
+    <input type="range" min="0" max="1" value="0" step="0.001" aria-label="Seek in performance" id="scrub">
+    <time id="length"></time>
+    <button id="audio" aria-label="Mute" title="Mute this video"></button>
+  </div>
 </div>
+
 <div id="controls">
 <button id="play" hidden>▶ Play video</button>
 <button id="prepare" hidden>Prepare MP4 download</button>
@@ -88,6 +209,284 @@ function fail(text) {
   status(text);
 }
 retry.onclick=()=>location.reload();
+
+// The video remains the only clock and audio source. Neither monitor owns transport.
+function setupViews(meta,decode){
+  const $=byId,room=$('room'), tools=$('tools'),dock=$('dock'),list=$('list'),scrub=$('scrub');
+  const choices=[...tools.querySelectorAll('[data-view]')],positions=[...room.querySelectorAll('.pos')];
+  const fmt=t=>{const ms=Math.round(t*1000);return clock(ms/1000)+'.'+String(ms%1000).padStart(3,'0')};
+  const put=(node,text)=>{if(node.textContent!==String(text))node.textContent=text};
+  const node=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+  const count=n=>n.toLocaleString('en-US');
+  let score,bytes,loading=false,view='clean',compact=false,current=-2,last=-1,raf=0,hide;
+  let sorted=[],frameAt=0,trackPoints=[],dur=meta.duration||0;
+  const width=5;
+  // Wait for an assigned source, never for loadedmetadata (mobile may require a tap).
+  film.addEventListener('loadstart',()=>{if(film.src)tools.hidden=false});
+  async function readScore(){
+    if(loading || score)return;
+    loading=true;
+    $('again').hidden=true;
+    put($('detailStatus'),'Opening view…');
+    try{
+      const packed=await decode('views-v1');
+      const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+      const file=await new Response(stream).arrayBuffer();
+      const length=new DataView(file).getUint32(0,true);
+      const data=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,length)));
+      if(data.digest!==meta.digest || !data.moments.length || !data.fixtures.length ||
+        data.rate<=0 || data.frames*data.fixtures.length*width!==file.byteLength-length-4)throw Error();
+      const points=data.tracks.map(()=>[]);
+      data.moments.forEach(([t,entries])=>{
+        for(const [track] of entries)points[track].push([t]);
+      });
+      bytes=new Uint8Array(file,4+length);
+      score=data;trackPoints=points;dur=film.duration||score.duration;
+      $('waiting').hidden=true;
+      refresh();
+    }catch(err){
+      put($('detailStatus'),typeof DecompressionStream==='undefined'?'Use a current browser for the replay views.':'This view could not load. The clean feed is available.');
+      $('again').hidden=false;
+    }finally{loading=false}
+  }
+  $('again').onclick=readScore;
+  function upper(rows,time){
+    let lo=0,hi=rows.length;
+    while(lo<hi){const m=(lo+hi)>>>1;if(rows[m][0]<=time)lo=m+1;else hi=m}
+    return lo-1;
+  }
+  function canvas(target,w,h){
+    const d=Math.min(2,window.devicePixelRatio||1);
+    const px=Math.round(w*d),py=Math.round(h*d);
+    if(target.width!==px)target.width=px;if(target.height!==py)target.height=py;
+    const ctx=target.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+    return ctx;
+  }
+  function meters(index){
+    const fixtures=score.fixtures,rows=[];
+    frameAt=index*fixtures.length*width;
+    for(let i=0;i<fixtures.length;i++){
+      const off=frameAt+i*width,v=bytes[off]*256+bytes[off+1];
+      if(v)rows.push([i,v]);
+    }
+    rows.sort((a,b)=>b[1]-a[1]||fixtures[a[0]][0]-fixtures[b[0]][0]);
+    sorted=rows;
+    put($('liveCount'),rows.length+' active');
+    put($('ranking'),'Highest first');
+    drawMeters();
+  }
+  function drawMeters(){
+    if(!score||view!=='fixtures')return;
+    const w=list.clientWidth,h=list.clientHeight;
+    if(!w||!h)return;
+    const all=score.fixtures,grid=$('grid');
+    const unit=compact?26:52,cols=Math.max(1,Math.floor((w-8)/(compact?86:Math.min(w<480?145:177,w-8))));
+    const cw=(w-8)/cols;
+    $('listHeight').style.height=Math.max(h,Math.ceil(sorted.length/cols)*unit+10)+'px';
+    grid.style.height=h+'px';
+    const ctx=canvas(grid,w,h),top=list.scrollTop;
+    const start=Math.max(0,Math.floor((top-5)/unit)*cols);
+    const end=Math.min(sorted.length,Math.ceil((top+h-5)/unit)*cols);
+    const mono=' ui-monospace,Menlo,monospace';
+    if(!sorted.length){
+      ctx.fillStyle='#a4b2c1';ctx.font='15px system-ui';ctx.textAlign='center';
+      ctx.fillText('No active fixtures',w/2,h/2);
+    }
+    let examples=[];
+    for(let j=start;j<end;j++){
+      const [i,value]=sorted[j], [num,name,kind]=all[i],p=frameAt+i*width;
+      const amount=value/65535;
+      const rgb=[bytes[p+2],bytes[p+3],bytes[p+4]];
+      const color=kind==='Media'?'#71c9ff':kind==='Tungsten'?'#ffbf70':kind==='Suspension'?'#c4a0fb':Math.max(...rgb)?'rgb('+rgb.map(x=>Math.round(60+x*.764)).join(',')+')':'#74deca';
+      const x=(j%cols)*cw+6,y=5+Math.floor(j/cols)*unit-top;
+      const val=(amount<.01?'<1':Math.round(amount*100))+'%';
+      if(j<start+5)examples.push(num+' '+name+' '+val);
+      ctx.fillStyle='#17212b';ctx.fillRect(x,y,cw-4,unit-4);
+      const pad=compact?5:9;
+      ctx.fillStyle='#31404c';ctx.fillRect(x,y+unit-7,cw-4,3);
+      ctx.fillStyle=color;ctx.fillRect(x,y+unit-7,Math.max(1,(cw-4)*amount),3);
+      ctx.font='600 '+(compact?'11':'13')+'px'+mono;
+      ctx.textAlign='left';ctx.fillText(num,x+pad,y+(compact?14:18));
+      ctx.fillStyle='#f2f6fa';ctx.textAlign='right';ctx.fillText(val,x+cw-4-pad,y+(compact?14:18));
+      if(!compact){
+        ctx.fillStyle='#bbcad7';ctx.font='12px system-ui';ctx.textAlign='left';
+        ctx.fillText(name,x+pad,y+36,cw-2*pad-4);
+      }
+    }
+    put($('range'),sorted.length?(start+1)+'–'+end+' of '+sorted.length:'0 active');
+    grid.setAttribute('aria-label',sorted.length+' outputs, highest first. '+examples.join(', '));
+    grid.dataset.count=sorted.length;
+    grid.dataset.first=sorted.length?all[sorted[0][0]][0]:'';
+  }
+  list.addEventListener('scroll',drawMeters,{passive:true});
+  $('compact').onclick=()=>{
+    compact=!compact;$('compact').setAttribute('aria-pressed',String(compact));
+    list.scrollTop=0;drawMeters();
+  };
+  function targetText(ids){
+    if(!ids.length)return '';
+    let spans=[],i=0;
+    while(i<ids.length){
+      const from=ids[i++];
+      while(i<ids.length && ids[i]===ids[i-1]+1)i++;
+      spans.push(from===ids[i-1]?String(from):from+'–'+ids[i-1]);
+    }
+    return (ids.length===1?'Fixture ':'Fixtures ')+spans.join(', ');
+  }
+  function cueCard(index){
+    const now=score.moments[index],entries=now?.[1]||[],next=score.moments[index+1];
+    $('back').disabled=index<1;
+    $('forward').disabled=$('nextCue').disabled=!next;
+    put($('cueTime'),now?fmt(now[0]):'—');
+    put($('step'),count(index+1)+' / '+count(score.moments.length));
+    const cues=$('cues'),fragment=document.createDocumentFragment();
+    if(!entries.length)fragment.append(node('p','Waiting for the first event'));
+    for(const [row,title,ids] of entries){
+      const part=document.createElement('article'), [track,color]=score.tracks[row];
+      part.className='cue';part.style.setProperty('--tone','#'+color);
+      part.append(node('small',track),node('b',title),node('span',targetText(ids)));
+      fragment.append(part);
+    }
+    const label=$('cueTitle').firstElementChild;
+    put(label,entries.length>1?entries.length+' simultaneous':'Current event');
+    cues.replaceChildren(fragment);cues.scrollTop=0;
+    put($('nextTime'),next?'Next · '+fmt(next[0]):'End of score');
+    put($('nextText'),next?next[1][0][1]+(next[1].length>1?'  +'+(next[1].length-1):''):'');
+    cues.dataset.index=index;
+  }
+  function timeline(t,index){
+    const roll=$('roll'),w=roll.clientWidth,h=roll.clientHeight;
+    if(!w||!h)return;
+    const ctx=canvas(roll,w,h), rows=score.tracks,n=rows.length;
+    const active=new Set((score.moments[index]?.[1]||[]).map(e=>e[0]));
+    const left=w<450?Math.min(100,w*.32):Math.min(160,w*.28), head=h<240?17:24, step=(h-head-3)/n;
+    const area=w-left,span=w<480?10:20,scale=area/span,anchor=left+area*.46;
+    const x=s=>anchor+(s-t)*scale;
+    const small=step<12;
+    ctx.font='10px ui-monospace,Menlo,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let s=Math.max(0,Math.floor(t-span/2));s<t+span*.56;s++){
+      const at=x(s);if(at<left||s>score.duration)continue;
+      ctx.fillStyle=s%2===0?'#2a3540':'#1b242d';ctx.fillRect(at,head,1,h-head);
+      if(s%2===0 && at>left+8 && at<w-12){ctx.fillStyle='#b0c1cd';ctx.fillText(clock(s),at,head/2)}
+    }
+    ctx.textAlign='left';
+    rows.forEach(([track,tone],i)=>{
+      const y=head+step*i;
+      const hit=active.has(i),color='#'+tone;
+      if(hit){ctx.fillStyle=color+'29';ctx.fillRect(0,y,w,step)}
+      ctx.fillStyle='#23303b';ctx.fillRect(0,y,w,.75);
+      ctx.fillStyle=color;ctx.fillRect(0,y+1,hit?5:3,Math.max(2,step-2));
+      ctx.font=(hit?'600 ':'')+Math.min(14,Math.max(8,step*.68))+'px system-ui';
+      ctx.fillStyle=hit?'#fff':'#b8c4cf';
+      if(!small||hit||step>=9)ctx.fillText(track.split('  /')[0],9,y+step*.5,left-16);
+      const pts=trackPoints[i];
+      for(let j=upper(pts,t-span*.46)+1;j<pts.length;j++){
+        const xx=x(pts[j][0]);if(xx>w)break;
+        ctx.fillStyle=pts[j][0]<=t?color:color+'86';
+        ctx.fillRect(xx,y+step*.21,Math.min(4,Math.max(2,scale*.08)),Math.max(2,step*.60));
+      }
+    });
+    ctx.fillStyle='#6debd6';ctx.fillRect(anchor-1,head,2,h-head);
+    ctx.beginPath();ctx.moveTo(anchor-5,head-3);ctx.lineTo(anchor+5,head-3);ctx.lineTo(anchor,head+5);ctx.fill();
+  }
+  function focus(t){
+    const i=upper(score.moments,t+.000001);
+    if(i!==current){current=i;cueCard(i)}
+    const m=score.marks[upper(score.marks,t+.000001)];
+    put($('mark'),m?m[1]:'');
+    timeline(t,i);
+  }
+  function step(delta){
+    const item=score?.moments[current+delta];
+    if(item && film.readyState){film.currentTime=item[0];refresh()}
+  }
+  $('back').onclick=()=>step(-1);
+  $('forward').onclick=$('nextCue').onclick=()=>step(1);
+  function render(force){
+    const t=film.currentTime||0;
+    if(!dock.hidden){
+      put($('stamp'),clock(t));
+      if(!scrub.matches(':active'))scrub.value=t;
+      if(Number.isFinite(film.duration))dur=film.duration;
+      if(dur){scrub.max=dur;put($('length'),clock(dur))}
+    }
+    if(!score || view==='clean')return;
+    const index=Math.min(score.frames-1,Math.floor(t*score.rate+.00001));
+    if(index===last&&!force&&(view!=='gpw'||current===upper(score.moments,t+.000001)))return;
+    last=index;
+    for(const n of positions)put(n,fmt(t));
+    if(view==='fixtures')meters(index);else focus(t);
+  }
+  function refresh(){render(true)}
+  function tick(){
+    raf=0;render(false);
+    if(!film.paused&&!film.ended&&view!=='clean')raf=requestAnimationFrame(tick);
+  }
+  function playback(){
+    const paused=film.paused||film.ended;
+    put($('run'),paused?'▶':'Ⅱ');
+    $('run').setAttribute('aria-label',paused?'Play':'Pause');
+    if(raf)cancelAnimationFrame(raf);tick();refresh();wake();
+  }
+  function choose(name){
+    view=name;
+    room.dataset.view=name;
+    for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.view===name));
+    const clean=name==='clean',wide=room.classList.contains('wide');
+    $('meterView').hidden=name!=='fixtures';
+    $('focusView').hidden=name!=='gpw';
+    film.controls=clean&&!wide;
+    dock.hidden=clean&&!wide;
+    $('waiting').hidden=clean||!!score;
+    if(!clean&&!score)readScore();
+    if(name==='fixtures')list.scrollTop=0;
+    last=current=-2;
+    playback();
+  }
+  for(const b of choices)b.onclick=()=>choose(b.dataset.view);
+  function wake(){
+    clearTimeout(hide);room.classList.remove('idle');
+    if(view==='clean'&&room.classList.contains('wide')&&!film.paused)
+      hide=setTimeout(()=>room.classList.add('idle'),2400);
+  }
+  for(const e of ['pointermove','pointerdown','focusin','keydown'])room.addEventListener(e,wake);
+  function wide(on){
+    room.classList.toggle('wide',on);
+    $('expand').setAttribute('aria-pressed',String(on));
+    $('expand').title=on?'Exit full screen':'Full screen';
+    $('expand').setAttribute('aria-label',on?'Exit full screen':'Enter full screen');
+    choose(view);
+  }
+  $('expand').onclick=async()=>{
+    if(room.classList.contains('wide')){
+      if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});
+      wide(false);return;
+    }
+    wide(true);
+    // The stage also fills the visible viewport when element fullscreen isn't available.
+    if(room.requestFullscreen)try{await room.requestFullscreen()}catch{}
+  };
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)wide(false)});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&room.classList.contains('wide')&&!document.fullscreenElement)wide(false);
+  });
+  $('run').onclick=()=>film.paused?play.click():film.pause();
+  scrub.oninput=()=>{if(film.readyState){film.currentTime=Number(scrub.value);refresh()}};
+  function volume(){
+    const muted=film.muted||!film.volume;
+    const text=muted?'Unmute':'Mute';
+    $('audio').setAttribute('aria-label',text);$('audio').title=text;
+    $('audio').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="'+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')+'"/></svg>';
+  }
+  $('audio').onclick=()=>{film.muted=!film.muted};
+  film.addEventListener('volumechange',volume);volume();
+  for(const e of ['playing','pause','ended','play'])film.addEventListener(e,playback);
+  for(const e of ['loadedmetadata','seeking','seeked','durationchange'])film.addEventListener(e,refresh);
+  film.addEventListener('timeupdate',()=>render(false));
+  const observer=new ResizeObserver(refresh);
+  observer.observe(list);observer.observe($('timeline'));
+  window.addEventListener('resize',refresh);
+}
 
 async function openFilm() {
   const fragment=location.hash.slice(1);
@@ -137,6 +536,7 @@ async function openFilm() {
   film.setAttribute('aria-label',meta.title+' · '+meta.subtitle);
   // Keep controls available even on devices that defer metadata until a tap.
   film.hidden=false;
+  setupViews(meta,decode);
   decode('poster').then(data=>{film.poster=URL.createObjectURL(new Blob([data],{type:'image/jpeg'}));}).catch(()=>{});
   const blocks=new Map();
   const load=i=>{
