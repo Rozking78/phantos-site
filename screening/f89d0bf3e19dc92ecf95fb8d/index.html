@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Phantos · Private screening</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--ink:#f4f3ee;--mist:#aaaeb6;--cyan:#64e1d0;--line:#30333a}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#0a0b0d;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(94vw,1280px,max(780px,129vh));margin:auto;padding:clamp(18px,3.5vh,42px) 0 38px}
+header,footer,.title{display:flex;align-items:center;justify-content:space-between;gap:1em}
+header{letter-spacing:.16em;text-transform:uppercase;font-size:11px;color:var(--mist)}
+.brand{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;letter-spacing:.23em;color:var(--ink)}
+svg{color:var(--cyan)}
+.title{margin:clamp(18px,3.6vh,36px) 0 16px;align-items:end}
+h1{margin:0;font-size:clamp(30px,4vw,54px);font-weight:550;letter-spacing:-.045em;line-height:1.08}
+#place{margin-top:6px;font-size:15px;color:var(--mist)}
+.stage{display:grid;place-items:center;background:#040405;border:1px solid #26282b;aspect-ratio:16/9;position:relative;border-radius:6px;overflow:hidden}
+video{width:100%;height:100%;position:absolute;inset:0;background:black;object-fit:contain}
+.load{text-align:center;width:min(85%,370px);padding:14px}
+#message{margin:0 0 12px;color:var(--ink)}
+progress{display:block;appearance:none;accent-color:var(--cyan);height:3px;width:100%;border:0;background:#292d33}
+progress::-webkit-progress-bar{background:#292d33}progress::-webkit-progress-value{background:var(--cyan)}
+.clock,.time{font:13px ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.clock{color:var(--mist);white-space:nowrap;margin-bottom:3px}.clock b{font-weight:500;color:var(--ink)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:0;border-top:2px solid var(--line);text-align:left;padding:11px 4px;font-size:14px}
+button:hover,button:focus-visible{background:#181b20}
+button[aria-current=true]{border-color:var(--cyan)}
+button[aria-current=true] .time,a{color:var(--cyan)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.time{display:block;font-size:12px;margin-bottom:4px;color:var(--mist)}
+footer{margin-top:13px;padding-top:15px;border-top:1px solid var(--line);font-size:13px;flex-wrap:wrap;color:var(--mist)}
+a{text-underline-offset:4px}
+@media(max-width:680px){main{width:92vw}header{font-size:9px;letter-spacing:.075em}.brand{font-size:12px}.title{gap:6px;align-items:start;flex-direction:column}nav{grid-template-columns:repeat(3,1fr)}.clock{font-size:12px;margin:0}#place{font-size:14px}.load{font-size:13px}}
+@media(orientation:landscape) and (max-height:540px){main{padding:0;width:100%}header,.title{display:none}.stage{height:100svh;width:100%;border:0}nav,footer{margin:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 22V2h13a6 6 0 0 1 0 12H7v-4h8a2 2 0 0 0 0-4H7M7 18h8c5 0 9-4 9-10"/></svg>Phantos</div><span>Private screening</span></header>
+<div class="title"><div><h1 id="title">Screening room</h1><div id="place" hidden></div></div><div class="clock" hidden><b id="current">0:00</b> / <span id="end"></span></div></div>
+<div class="stage">
+<div id="loading" class="load"><p id="message" role="status">Opening the screening…</p><progress id="meter" aria-label="Preparing video"></progress><noscript>Enable JavaScript to open this private link.</noscript></div>
+<video id="film" hidden controls playsinline preload="metadata" aria-describedby="notice"></video>
+</div>
+<nav id="chapters" aria-label="Jump to a scene" hidden></nav>
+<footer><span id="notice">Contains flashing lights and strobe effects.</span><a id="save" hidden download="Phantos.mp4">Download MP4</a></footer>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const film = byId('film'), progress = byId('meter'), links = byId('chapters');
+const clock = n => Math.floor(n/60) + ':' + String(Math.floor(n%60)).padStart(2,'0');
+function fail(text) {
+  byId('message').textContent = text;
+  progress.hidden = film.hidden = links.hidden = true;
+  byId('loading').hidden = false;
+}
+async function openFilm() {
+  const fragment = location.hash.slice(1);
+  if (!/^[a-zA-Z0-9_-]{43}$/.test(fragment)) {
+    fail('Open the complete private link to watch this screening.');
+    return;
+  }
+  const raw = atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'=');
+  const key = await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)), 'AES-GCM',false,['decrypt']);
+  const decode = async n => {
+    const response = await fetch(n+'.bin',{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
+    if (!response.ok) throw new Error('Screening file unavailable');
+    const data = new Uint8Array(await response.arrayBuffer());
+    const options = {name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode('phantos/1/'+n)};
+    return crypto.subtle.decrypt(options,key,data.subarray(12));
+  };
+  const meta = JSON.parse(new TextDecoder().decode(await decode(0)));
+  byId('title').textContent = meta.title;
+  byId('place').textContent = meta.subtitle;
+  byId('place').hidden = false;
+  document.title = meta.title + ' · Phantos';
+  byId('message').textContent = 'Preparing video…';
+  progress.max = meta.chunks;
+  progress.value = 0;
+  film.poster = URL.createObjectURL(new Blob([await decode('poster')],{type:'image/jpeg'}));
+  const pieces = [];
+  let next = 1;
+  async function load() {
+    while (next<=meta.chunks) {
+      const n = next++;
+      pieces[n-1] = new Blob([await decode(n)]);
+      progress.value++;
+      byId('message').textContent = 'Preparing video · '+Math.round(progress.value*100/meta.chunks)+'%';
+    }
+  }
+  await Promise.all([load(),load(),load()]);
+  const item = URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
+  byId('save').href = item;
+  byId('save').download = 'Phantos - '+meta.title+'.mp4';
+  byId('save').hidden = false;
+  film.setAttribute('aria-label',meta.title+' · '+meta.subtitle);
+  for (const [t,name] of meta.chapters) {
+    const b = document.createElement('button'), s = document.createElement('span');
+    s.textContent = clock(t);
+    s.className = 'time';
+    b.append(s,document.createTextNode(name));
+    b.onclick = () => { film.currentTime = t; };
+    links.append(b);
+  }
+  const sync = () => {
+    const time = film.currentTime;
+    byId('current').textContent = clock(time);
+    meta.chapters.forEach(([start],i) => {
+      const until = meta.chapters[i+1]?.[0] ?? Infinity;
+      links.children[i].setAttribute('aria-current',String(time>=start && time<until));
+    });
+  };
+  film.addEventListener('timeupdate',sync);
+  film.addEventListener('loadedmetadata',() => {
+    byId('end').textContent = clock(film.duration);
+    byId('loading').hidden = true;
+    film.hidden = links.hidden = document.querySelector('.clock').hidden = false;
+    sync();
+  },{once:true});
+  film.addEventListener('error',()=>fail('Playback is unavailable in this browser. Use Download MP4 to watch.'));
+  film.src = item;
+}
+openFilm().catch(()=>fail('Couldn’t open this screening. Check the full link and your connection, then reload.'));
+</script>
+</body>
+</html>
