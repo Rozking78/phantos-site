@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; media-src blob:; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; media-src 'self' blob:; worker-src 'self'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Phantos · Private screening</title>
 <link rel="icon" href="data:,">
 <style>
@@ -40,6 +40,14 @@ footer{margin-top:13px;padding-top:15px;border-top:1px solid var(--line);font-si
 a{text-underline-offset:4px}
 @media(max-width:680px){main{width:92vw}header{font-size:9px;letter-spacing:.075em}.brand{font-size:12px}.title{gap:6px;align-items:start;flex-direction:column}nav{grid-template-columns:repeat(3,1fr)}.clock{font-size:12px;margin:0}#place{font-size:14px}.load{font-size:13px}}
 @media(orientation:landscape) and (max-height:540px){main{padding:0;width:100%}header,.title{display:none}.stage{height:100svh;width:100%;border:0}nav,footer{margin:14px}}
+#loading{width:100%;padding:12px 0 0;text-align:left}
+#meter{margin:6px 0 12px}#message{font-size:14px;line-height:1.5;color:#c5cbd3}
+#controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+#controls button,#controls a{font-weight:550;font-size:15px;border:1px solid #41454d;border-radius:7px;min-height:44px;padding:10px 18px;text-decoration:none}
+#controls #play{background:var(--cyan);border-color:var(--cyan);color:#071d1b}
+#controls button:hover,#save:hover{border-color:var(--cyan)}
+#controls:not(:has(> :not([hidden]))){display:none}
+.stage:has(video[hidden]){display:none}
 </style>
 </head>
 <body>
@@ -47,89 +55,235 @@ a{text-underline-offset:4px}
 <header><div class="brand"><svg aria-hidden="true" width="26" height="24" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 22V2h13a6 6 0 0 1 0 12H7v-4h8a2 2 0 0 0 0-4H7M7 18h8c5 0 9-4 9-10"/></svg>Phantos</div><span>Private screening</span></header>
 <div class="title"><div><h1 id="title">Screening room</h1><div id="place" hidden></div></div><div class="clock" hidden><b id="current">0:00</b> / <span id="end"></span></div></div>
 <div class="stage">
-<div id="loading" class="load"><p id="message" role="status">Opening the screening…</p><progress id="meter" aria-label="Preparing video"></progress><noscript>Enable JavaScript to open this private link.</noscript></div>
-<video id="film" hidden controls playsinline preload="metadata" aria-describedby="notice"></video>
+<video id="film" hidden controls playsinline webkit-playsinline preload="auto" aria-describedby="notice"></video>
 </div>
+<div id="controls">
+<button id="play" hidden>▶ Play video</button>
+<button id="prepare" hidden>Prepare MP4 download</button>
+<a id="openFile" hidden target="_blank" rel="noopener noreferrer">Open MP4</a>
+<a id="save" hidden download="Phantos.mp4">Download MP4</a>
+<button id="retry" hidden>Retry</button>
+</div>
+<div id="loading" class="load"><p id="message" role="status">Opening the screening…</p><progress id="meter" aria-label="Preparing video"></progress><noscript>Enable JavaScript to open this private link.</noscript></div>
 <nav id="chapters" aria-label="Jump to a scene" hidden></nav>
-<footer><span id="notice">Contains flashing lights and strobe effects.</span><a id="save" hidden download="Phantos.mp4">Download MP4</a></footer>
+<footer><span id="notice">Contains flashing lights and strobe effects.</span></footer>
 </main>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
 const film = byId('film'), progress = byId('meter'), links = byId('chapters');
+const message = byId('message'), play = byId('play'), save = byId('save'), prepare = byId('prepare');
+const retry = byId('retry');
 const clock = n => Math.floor(n/60) + ':' + String(Math.floor(n%60)).padStart(2,'0');
-function fail(text) {
-  byId('message').textContent = text;
-  progress.hidden = film.hidden = links.hidden = true;
-  byId('loading').hidden = false;
+const sleep = t => new Promise(resolve => setTimeout(resolve,t));
+let timer, source='', resumeAt=0, building=false;
+function status(text) {
+  message.textContent=text;
+  byId('loading').hidden=!text;
 }
+function fail(text) {
+  clearTimeout(timer);
+  progress.hidden=true;
+  retry.hidden=false;
+  status(text);
+}
+retry.onclick=()=>location.reload();
+
 async function openFilm() {
-  const fragment = location.hash.slice(1);
+  const fragment=location.hash.slice(1);
   if (!/^[a-zA-Z0-9_-]{43}$/.test(fragment)) {
-    fail('Open the complete private link to watch this screening.');
+    progress.hidden=true;
+    status('Open the complete private link to watch this screening.');
     return;
   }
-  const raw = atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'=');
-  const key = await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)), 'AES-GCM',false,['decrypt']);
-  const decode = async n => {
-    const response = await fetch(n+'.bin',{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error'});
-    if (!response.ok) throw new Error('Screening file unavailable');
-    const data = new Uint8Array(await response.arrayBuffer());
-    const options = {name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode('phantos/1/'+n)};
-    return crypto.subtle.decrypt(options,key,data.subarray(12));
-  };
-  const meta = JSON.parse(new TextDecoder().decode(await decode(0)));
-  byId('title').textContent = meta.title;
-  byId('place').textContent = meta.subtitle;
-  byId('place').hidden = false;
-  document.title = meta.title + ' · Phantos';
-  byId('message').textContent = 'Preparing video…';
-  progress.max = meta.chunks;
-  progress.value = 0;
-  film.poster = URL.createObjectURL(new Blob([await decode('poster')],{type:'image/jpeg'}));
-  const pieces = [];
-  let next = 1;
-  async function load() {
-    while (next<=meta.chunks) {
-      const n = next++;
-      pieces[n-1] = new Blob([await decode(n)]);
-      progress.value++;
-      byId('message').textContent = 'Preparing video · '+Math.round(progress.value*100/meta.chunks)+'%';
+  const raw=atob(fragment.replace(/-/g,'+').replace(/_/g,'/')+'=');
+  const key=await crypto.subtle.importKey('raw',Uint8Array.from(raw,c=>c.charCodeAt(0)), 'AES-GCM',false,['decrypt']);
+  async function decode(n) {
+    for(let attempt=0;attempt<2;attempt++) {
+      const ctrl=new AbortController();
+      let limit;
+      const reset=()=>{clearTimeout(limit);limit=setTimeout(()=>ctrl.abort(),25000);};
+      reset();
+      try {
+        const options={credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctrl.signal};
+        if(attempt)options.cache='reload';
+        const response=await fetch(n+'.bin',options);
+        if(!response.ok)throw new Error('File missing');
+        let data;
+        if(response.body && response.body.getReader){
+          const reader=response.body.getReader();
+          const pieces=[];
+          for(;;){
+            const {done,value}=await reader.read();
+            if(done)break;
+            reset();
+            pieces.push(value);
+          }
+          data=new Uint8Array(await new Blob(pieces).arrayBuffer());
+        }else data=new Uint8Array(await response.arrayBuffer());
+        return await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),
+          additionalData:new TextEncoder().encode('phantos/1/'+n)},key,data.subarray(12));
+      } catch(err) {
+        if(attempt || err.name==='OperationError')throw err;
+      } finally {clearTimeout(limit);}
     }
   }
-  await Promise.all([load(),load(),load()]);
-  const item = URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
-  byId('save').href = item;
-  byId('save').download = 'Phantos - '+meta.title+'.mp4';
-  byId('save').hidden = false;
+  const meta=JSON.parse(new TextDecoder().decode(await decode(0)));
+  byId('title').textContent=meta.title;
+  byId('place').textContent=meta.subtitle;
+  byId('place').hidden=false;
+  document.title=meta.title+' · Phantos';
+  save.download='Phantos - '+meta.title+'.mp4';
   film.setAttribute('aria-label',meta.title+' · '+meta.subtitle);
-  for (const [t,name] of meta.chapters) {
-    const b = document.createElement('button'), s = document.createElement('span');
-    s.textContent = clock(t);
-    s.className = 'time';
-    b.append(s,document.createTextNode(name));
-    b.onclick = () => { film.currentTime = t; };
+  // Keep controls available even on devices that defer metadata until a tap.
+  film.hidden=false;
+  decode('poster').then(data=>{film.poster=URL.createObjectURL(new Blob([data],{type:'image/jpeg'}));}).catch(()=>{});
+  const blocks=new Map();
+  const load=i=>{
+    const old=blocks.get(i);
+    blocks.delete(i);
+    const task=old || decode(i+1).then(data=>new Blob([data]));
+    blocks.set(i,task);
+    if(blocks.size>3)blocks.delete(blocks.keys().next().value);
+    task.catch(()=>{if(blocks.get(i)===task)blocks.delete(i);});
+    return task;
+  };
+  for(const [time,name] of meta.chapters){
+    const b=document.createElement('button'),label=document.createElement('span');
+    label.textContent=clock(time);
+    label.className='time';
+    b.append(label,document.createTextNode(name));
+    b.onclick=()=>{film.currentTime=time;};
     links.append(b);
   }
-  const sync = () => {
-    const time = film.currentTime;
-    byId('current').textContent = clock(time);
-    meta.chapters.forEach(([start],i) => {
-      const until = meta.chapters[i+1]?.[0] ?? Infinity;
-      links.children[i].setAttribute('aria-current',String(time>=start && time<until));
+  function sync() {
+    byId('current').textContent=clock(film.currentTime);
+    meta.chapters.forEach(([start],i)=>{
+      const end=meta.chapters[i+1]?.[0] ?? Infinity;
+      links.children[i].setAttribute('aria-current',String(film.currentTime>=start && film.currentTime<end));
+    });
+  }
+  function watch() {
+    clearTimeout(timer);
+    timer=setTimeout(()=>{
+      if(film.paused && !film.error){
+        if(!building)status('Tap Play video to start.');
+        return;
+      }
+      if(source==='stream' && !building) full(true);
+      else if(!building) fail('Playback stalled. Download the MP4 or retry.');
+    },15000);
+  }
+  function attach(url,mode) {
+    clearTimeout(timer);
+    source=mode;
+    film.src=url;
+    film.load();
+    play.hidden=false;
+    retry.hidden=true;
+    progress.hidden=true;
+    status('Ready to play');
+  }
+  async function full(replace=false) {
+    if(building)return;
+    if(save.href) {
+      if(replace && source!=='file'){resumeAt=film.currentTime||0;attach(save.href,'file');}
+      return;
+    }
+    building=true;
+    prepare.hidden=retry.hidden=true;
+    progress.hidden=false;
+    progress.max=meta.chunks;
+    progress.value=0;
+    status('Loading MP4…');
+    const pieces=[];
+    let next=0,failed=false;
+    async function part(){
+      while(!failed && next<meta.chunks){
+        const i=next++;
+        pieces[i]=await load(i);
+        if(failed)return;
+        progress.value++;
+        status('Loading MP4 · '+Math.round(progress.value*100/meta.chunks)+'%');
+      }
+    }
+    try{
+      await Promise.all([part(),part(),part()]);
+      save.href=URL.createObjectURL(new Blob(pieces,{type:'video/mp4'}));
+      save.hidden=false;
+      byId('openFile').href=save.href;
+      byId('openFile').hidden=false;
+      progress.hidden=true;
+      if((replace && (film.paused || film.readyState<3)) || !source || film.error || !film.readyState) {
+        resumeAt=film.currentTime||0;
+        attach(save.href,'file');
+      } else status('MP4 ready to download');
+    }catch(err){
+      failed=true;
+      prepare.hidden=false;
+      fail('The download stopped. Check your connection and retry.');
+    }finally{building=false;}
+  }
+  prepare.onclick=()=>full(false);
+  film.addEventListener('timeupdate',sync);
+  film.addEventListener('loadedmetadata',()=>{
+    clearTimeout(timer);
+    byId('end').textContent=clock(film.duration);
+    links.hidden=document.querySelector('.clock').hidden=false;
+    if(resumeAt){film.currentTime=resumeAt;resumeAt=0;}
+    if(!building)status('');
+    sync();
+  });
+  film.addEventListener('playing',()=>{
+    clearTimeout(timer);play.hidden=true;
+    if(!building)status('');
+  });
+  film.addEventListener('pause',()=>{clearTimeout(timer);if(source)play.hidden=false;});
+  film.addEventListener('seeked',()=>{if(film.readyState>=3){clearTimeout(timer);if(!building)status('');}});
+  film.addEventListener('waiting',()=>{if(!film.paused){if(!building){status('Buffering…');watch();}}});
+  film.addEventListener('error',()=>{
+    if(source==='stream')full(true);
+    else if(source==='file')fail('Use Download MP4 to open this video in your player.');
+  });
+  play.onclick=()=>{
+    watch();
+    const startingSource=film.currentSrc || film.src;
+    film.play().catch(error=>{
+      if(building || startingSource!==film.src || error.name==='AbortError')return;
+      if(source==='stream')full(true);
+      else fail('Tap Open MP4 to play the movie in its own tab.');
     });
   };
-  film.addEventListener('timeupdate',sync);
-  film.addEventListener('loadedmetadata',() => {
-    byId('end').textContent = clock(film.duration);
-    byId('loading').hidden = true;
-    film.hidden = links.hidden = document.querySelector('.clock').hidden = false;
-    sync();
-  },{once:true});
-  film.addEventListener('error',()=>fail('Playback is unavailable in this browser. Use Download MP4 to watch.'));
-  film.src = item;
+  async function stream() {
+    if(!('serviceWorker' in navigator) || !window.ReadableStream || location.search.includes('file=1'))return false;
+    const sw=navigator.serviceWorker;
+    const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    const worker=new URL('ranges.js',location.href);
+    await sw.register(worker.href,{scope:'./'});
+    const start=Date.now();
+    while(!sw.controller || sw.controller.scriptURL!==worker.href){
+      if(Date.now()-start>3000)return false;
+      await sleep(80);
+    }
+    sw.addEventListener('message',async e=>{
+      const {type,token:provided,index}=e.data||{};
+      if(e.source!==sw.controller || type!=='film-block' || provided!==token || !Number.isInteger(index)
+        || index<0 || index>=meta.chunks || !e.ports[0])return;
+      try{
+        const data=await (await load(index)).arrayBuffer();
+        e.ports[0].postMessage(data,[data]);
+      }catch{e.ports[0].postMessage(null);}
+    });
+    return token;
+  }
+  status('Opening video…');
+  const token=await Promise.race([stream().catch(()=>false),sleep(4000).then(()=>false)]);
+  if(token){
+    prepare.hidden=false;
+    attach('film.mp4?session='+token,'stream');
+  }else await full(true);
 }
-openFilm().catch(()=>fail('Couldn’t open this screening. Check the full link and your connection, then reload.'));
+openFilm().catch(()=>fail('Couldn’t open this screening. Check the full link and retry.'));
 </script>
 </body>
 </html>
