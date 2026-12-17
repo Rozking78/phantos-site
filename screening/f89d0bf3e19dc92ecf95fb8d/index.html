@@ -121,6 +121,63 @@ body:has(#room.wide){overflow:hidden}
 .band{min-height:44px;padding:0 8px}#cuePane{padding:6px}#cueTitle{padding:0 0 3px}
 .floor{padding:4px 8px;font-size:10px}#room #nextCue{min-height:44px;padding:3px 8px;font-size:12px;margin-top:4px}
 }
+#room .stage{background:#020304}
+#room:not(.detail) .stage{display:grid;place-items:center;aspect-ratio:16/9;min-height:0;height:auto}
+#room.wide .stage{aspect-ratio:auto;height:auto;min-height:0}
+#port{position:relative;overflow:hidden;background:#030506;max-width:100%;max-height:100%;width:100%;aspect-ratio:16/9;isolation:isolate}
+#port video{width:200%;height:200%;max-width:none;max-height:none;position:absolute;inset:0 auto auto 0;object-fit:fill;pointer-events:none;transform-origin:0 0}
+#room[data-view=fixtures] #film,#room[data-view=overlay] #film{left:-100%}
+#room[data-view=gpw] #film,#room[data-view=overlay] #film{top:-100%}
+#room.detail #port{position:absolute;inset:0;margin:auto}
+#recentInset{position:absolute;right:0;bottom:0;width:42.5%;height:42.5%;pointer-events:none}
+#stagePlay{cursor:pointer;position:absolute;inset:0}
+#stagePlay:focus-visible{outline:2px solid var(--cyan);outline-offset:-3px}
+#room #dock{display:flex}
+#room~#controls #play{display:none}
+#room~#controls{margin-top:4px}
+#tools{flex-wrap:wrap;column-gap:9px;row-gap:4px}
+#aux,#order{display:flex;align-items:center;gap:5px}
+#aux{margin-left:auto}
+#room #aux button{font-size:13px;padding:0 12px}
+#room #order button{min-width:74px}
+#room #views button[aria-pressed=true]{color:#061b19;background:#75e8cf;font-weight:660;border-color:#75e8cf}
+#room #views button{font-weight:540}
+#room.wide:not(.detail) #tools,#room.wide:not(.detail) #dock{position:absolute;left:0;right:0;background:#05090de8;transition:opacity .18s}
+#room.wide:not(.detail) #tools{top:env(safe-area-inset-top)}
+#room.wide:not(.detail) #dock{bottom:env(safe-area-inset-bottom)}
+#room.wide:not(.detail).idle #tools,#room.wide:not(.detail).idle #dock{opacity:0;pointer-events:none}
+#room.wide:not(.detail).idle{cursor:none}
+#room.wide.detail #tools,#room.wide.detail #dock{position:static}
+#room.wide.detail.idle #tools,#room.wide.detail.idle #dock{opacity:1;pointer-events:auto}
+#room #run{background:var(--accent);color:#061b19;font-size:17px}
+#room #aux[hidden],#room #order[hidden]{display:none}
+#room #dock[hidden],#room #tools[hidden]{display:none}
+#room:not(.wide) #tools{padding-bottom:8px}
+@media (max-width:815px){
+ #room #views{flex:1;gap:3px}
+ #room #views button{padding:0 6px;flex:auto;font-size:clamp(11px,3.15vw,14px);min-width:0;line-height:1.1}
+ #room #aux{width:100%;order:3;justify-content:flex-end}
+ #room #aux button{padding:0 9px}
+ #room #order{margin-right:auto}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #room:not(.wide):not(.detail) .stage{height:calc(100svh - 112px);aspect-ratio:auto}
+ #room:not(.wide):not(.detail):has(#aux:not([hidden])) .stage{height:calc(100svh - 160px)}
+ #room.wide:not(.detail) .stage{height:100%;max-height:none}
+ #room:not(.wide).detail .stage{height:calc(100svh - 156px);min-height:0}
+ #room.wide.detail .stage{height:auto;min-height:0}
+ #room #aux,#room #views{gap:3px}
+}
+@media(max-width:360px){
+ #room #views button{font-size:11px;padding:0 4px}
+ #room #aux button{font-size:12px}
+ #tools{column-gap:4px}
+}
+#room:not(.wide):not(.detail) .stage{height:auto;min-height:0;aspect-ratio:16/9}
+@media(orientation:landscape) and (max-height:540px){
+ #room:not(.wide):not(.detail) .stage{height:calc(100svh - 112px);aspect-ratio:auto}
+ #room:not(.wide):not(.detail):has(#aux:not([hidden])) .stage{height:calc(100svh - 160px)}
+}
 </style>
 </head>
 <body>
@@ -130,16 +187,28 @@ body:has(#room.wide){overflow:hidden}
 <div id="room" data-view="clean">
   <div id="tools" hidden>
     <div id="views" role="group" aria-label="Screening view">
-      <button type="button" data-view="clean" aria-pressed="true">Clean feed</button>
-      <button type="button" data-view="fixtures" aria-pressed="false">Active fixtures</button>
-      <button type="button" data-view="gpw" aria-pressed="false">GPW focus</button>
+      <button type="button" data-view="clean" aria-pressed="true">Film</button>
+      <button type="button" data-view="fixtures" aria-pressed="false">Live Fixtures</button>
+      <button type="button" data-view="gpw" aria-pressed="false">GPW</button>
+      <button type="button" data-view="overlay" aria-pressed="false">Overlay</button>
+    </div>
+    <div id="aux" hidden>
+      <div id="order" hidden role="group" aria-label="Live fixture order">
+        <button id="highest" aria-pressed="true" title="Highest output first">Highest</button>
+        <button id="latest" aria-pressed="false" title="Last level or color change first">Latest</button>
+      </div>
+      <button id="inspect" aria-pressed="false" hidden>Inspect</button>
     </div>
     <button id="expand" aria-label="Enter full screen" title="Full screen" aria-pressed="false">
       <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2H2v5m11-5h5v5M2 13v5h5m6 0h5v-5"/></svg>
     </button>
   </div>
   <div class="stage">
-    <video id="film" hidden controls playsinline webkit-playsinline preload="auto" aria-describedby="notice"></video>
+    <div id="port">
+      <video id="film" hidden disablepictureinpicture disableremoteplayback playsinline webkit-playsinline preload="auto" aria-describedby="notice"></video>
+      <canvas id="recentInset" hidden width="544" height="306" aria-label="Most recently changed live fixtures"></canvas>
+      <div id="stagePlay" role="button" tabindex="0" aria-label="Play or pause"></div>
+    </div>
     <section id="meterView" class="monitor" aria-label="Active fixture outputs" hidden>
       <div class="band">
         <strong id="liveCount">Active fixtures</strong>
@@ -180,9 +249,10 @@ body:has(#room.wide){overflow:hidden}
 
 <div id="controls">
 <button id="play" hidden>▶ Play video</button>
-<button id="prepare" hidden>Prepare MP4 download</button>
-<a id="openFile" hidden target="_blank" rel="noopener noreferrer">Open MP4</a>
-<a id="save" hidden download="Phantos.mp4">Download MP4</a>
+<button id="prepare" hidden>Prepare four-up MP4</button>
+<a id="openFile" hidden target="_blank" rel="noopener noreferrer">Open four-up MP4</a>
+<a id="save" hidden download="Phantos.mp4">Download four-up MP4</a>
+<button id="lite" hidden>Lightweight player</button>
 <button id="retry" hidden>Retry</button>
 </div>
 <div id="loading" class="load"><p id="message" role="status">Opening the screening…</p><progress id="meter" aria-label="Preparing video"></progress><noscript>Enable JavaScript to open this private link.</noscript></div>
@@ -222,7 +292,7 @@ function setupViews(meta,decode){
   let sorted=[],frameAt=0,trackPoints=[],dur=meta.duration||0;
   const width=5;
   // Wait for an assigned source, never for loadedmetadata (mobile may require a tap).
-  film.addEventListener('loadstart',()=>{if(film.src)tools.hidden=false});
+  film.addEventListener('loadstart',()=>{if(film.src){tools.hidden=false;fit()}});
   async function readScore(){
     if(loading || score)return;
     loading=true;
@@ -234,7 +304,7 @@ function setupViews(meta,decode){
       const file=await new Response(stream).arrayBuffer();
       const length=new DataView(file).getUint32(0,true);
       const data=JSON.parse(new TextDecoder().decode(new Uint8Array(file,4,length)));
-      if(data.digest!==meta.digest || !data.moments.length || !data.fixtures.length ||
+      if(data.digest!==meta.sourceDigest || !data.moments.length || !data.fixtures.length ||
         data.rate<=0 || data.frames*data.fixtures.length*width!==file.byteLength-length-4)throw Error();
       const points=data.tracks.map(()=>[]);
       data.moments.forEach(([t,entries])=>{
@@ -269,14 +339,14 @@ function setupViews(meta,decode){
       const off=frameAt+i*width,v=bytes[off]*256+bytes[off+1];
       if(v)rows.push([i,v]);
     }
-    rows.sort((a,b)=>b[1]-a[1]||fixtures[a[0]][0]-fixtures[b[0]][0]);
+    rows.sort(latest?recentAt(index):(a,b)=>b[1]-a[1]||fixtures[a[0]][0]-fixtures[b[0]][0]);
     sorted=rows;
     put($('liveCount'),rows.length+' active');
-    put($('ranking'),'Highest first');
-    drawMeters();
+    put($('ranking'),latest?'Latest change first':'Highest first');
+    if(view==='overlay')insetMeters();else drawMeters();
   }
   function drawMeters(){
-    if(!score||view!=='fixtures')return;
+    if(!score||view!=='fixtures'||!scrollView())return;
     const w=list.clientWidth,h=list.clientHeight;
     if(!w||!h)return;
     const all=score.fixtures,grid=$('grid');
@@ -314,7 +384,7 @@ function setupViews(meta,decode){
       }
     }
     put($('range'),sorted.length?(start+1)+'–'+end+' of '+sorted.length:'0 active');
-    grid.setAttribute('aria-label',sorted.length+' outputs, highest first. '+examples.join(', '));
+    grid.setAttribute('aria-label',sorted.length+' outputs, '+(latest?'latest change':'highest')+' first. '+examples.join(', '));
     grid.dataset.count=sorted.length;
     grid.dataset.first=sorted.length?all[sorted[0][0]][0]:'';
   }
@@ -402,25 +472,25 @@ function setupViews(meta,decode){
   }
   $('back').onclick=()=>step(-1);
   $('forward').onclick=$('nextCue').onclick=()=>step(1);
-  function render(force){
-    const t=film.currentTime||0;
+  function render(force,presented){
+    const t=presented??(film.currentTime||0);
     if(!dock.hidden){
       put($('stamp'),clock(t));
       if(!scrub.matches(':active'))scrub.value=t;
       if(Number.isFinite(film.duration))dur=film.duration;
       if(dur){scrub.max=dur;put($('length'),clock(dur))}
     }
-    if(!score || view==='clean')return;
+    if(!score || !needData())return;
     const index=Math.min(score.frames-1,Math.floor(t*score.rate+.00001));
     if(index===last&&!force&&(view!=='gpw'||current===upper(score.moments,t+.000001)))return;
     last=index;
     for(const n of positions)put(n,fmt(t));
-    if(view==='fixtures')meters(index);else focus(t);
+    if(view==='gpw')focus(t);else meters(index);
   }
   function refresh(){render(true)}
   function tick(){
-    raf=0;render(false);
-    if(!film.paused&&!film.ended&&view!=='clean')raf=requestAnimationFrame(tick);
+    raf=0;if(!film.requestVideoFrameCallback)render(false);
+    if(!film.paused&&!film.ended&&needData()&&!film.requestVideoFrameCallback)raf=requestAnimationFrame(tick);
   }
   function playback(){
     const paused=film.paused||film.ended;
@@ -428,25 +498,102 @@ function setupViews(meta,decode){
     $('run').setAttribute('aria-label',paused?'Play':'Pause');
     if(raf)cancelAnimationFrame(raf);tick();refresh();wake();
   }
+  // Only the requested panel is visible. Changing panels never touches the decoder or audio.
+  const stage=room.querySelector('.stage'),port=$('port'), inset=$('recentInset');
+  const order=$('order'), inspect=$('inspect');
+  let latest=false,expanded=false,previous=-1,changed,videoFrame;
+  function fit(){
+    const w=Math.min(stage.clientWidth,stage.clientHeight*16/9);
+    if(w>0){port.style.width=w+'px';port.style.height=w*9/16+'px'}
+  }
+  new ResizeObserver(fit).observe(stage);
+  fit();
+  const scrollView=()=>view==='fixtures'&&(expanded||latest);
+  const detail=()=>scrollView()||view==='gpw'&&expanded;
+  const needData=()=>detail()||view==='overlay'&&latest;
+  function recentAt(index){
+    if(!changed){
+      // Building this table once gives the same result after backward seeks as during playback.
+      const n=score.fixtures.length,step=n*width;
+      changed=new Uint16Array(score.frames*n);
+      for(let k=n,p=step;k<changed.length;k++,p+=width){
+        let old=p-step;
+        changed[k]=bytes[p]!==bytes[old]||bytes[p+1]!==bytes[old+1]||bytes[p+2]!==bytes[old+2]||
+          bytes[p+3]!==bytes[old+3]||bytes[p+4]!==bytes[old+4]?Math.floor(k/n):changed[k-n];
+      }
+    }
+    const base=index*score.fixtures.length;
+    return (a,b)=>changed[base+b[0]]-changed[base+a[0]]||b[1]-a[1]||score.fixtures[a[0]][0]-score.fixtures[b[0]][0];
+  }
+  function insetMeters(){
+    if(film.readyState<2||film.seeking)return;
+    const ctx=inset.getContext('2d');
+    // Copy the corresponding clean-film pixels first, so no old values bleed through.
+    ctx.drawImage(film,736,414,544,306,0,0,544,306);
+    const scratch=tile.getContext('2d');
+    scratch.fillStyle='#091017';scratch.fillRect(0,0,544,306);
+    scratch.font='bold 17px system-ui';scratch.fillStyle='#c4fff3';scratch.fillText('Live fixtures   /   Latest',10,24);
+    scratch.textAlign='right';scratch.fillText(sorted.length+' active',532,24);scratch.textAlign='left';
+    for(let j=0;j<Math.min(sorted.length,36);j++){
+      const [i,value]=sorted[j],x=6+89*(j%6),y=36+44*Math.floor(j/6);
+      const [num,name]=score.fixtures[i],off=frameAt+width*i;
+      const col=bytes[off+2]+bytes[off+3]+bytes[off+4]?'rgb('+[2,3,4].map(k=>68+Math.round(bytes[off+k]*.73)).join(',')+')':'#ffcc89';
+      scratch.fillStyle='#192837';scratch.fillRect(x,y,86,41);
+      scratch.fillStyle=col;scratch.fillRect(x,y+38,Math.max(1,86*value/65535),3);
+      scratch.font='bold 14px Menlo,monospace';scratch.fillText(num,x+4,y+16);
+      scratch.fillStyle='#fff';scratch.textAlign='right';scratch.fillText(Math.max(1,Math.round(value/655.35))+'%',x+82,y+16);
+      scratch.textAlign='left';scratch.font='12px system-ui';scratch.fillText(name,x+4,y+32,78);
+    }
+    ctx.globalAlpha=.5;ctx.drawImage(tile,0,0);ctx.globalAlpha=1;
+    inset.dataset.first=sorted.length?score.fixtures[sorted[0][0]][0]:'';
+    inset.hidden=false;
+  }
+  const tile=document.createElement('canvas');tile.width=544;tile.height=306;
+  function byFrame(now,frame){
+    if(!needData())return;
+    if(!film.seeking)render(false,film.paused?film.currentTime:frame.mediaTime);
+    videoFrame=film.requestVideoFrameCallback(byFrame);
+  }
+  $('highest').onclick=()=>{latest=false;expanded=false;choose(view)};
+  $('latest').onclick=()=>{latest=true;expanded=false;choose(view)};
+  inspect.onclick=()=>{expanded=!expanded;if(view==='fixtures')latest=false;choose(view)};
+  $('stagePlay').onclick=()=>film.paused?play.click():film.pause();
+  $('stagePlay').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();$('stagePlay').click()}};
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;
+    if(e.key>='1'&&e.key<='4'&&e.key.length===1)choices[Number(e.key)-1].click();
+  });
   function choose(name){
-    view=name;
-    room.dataset.view=name;
+    if(name!==view)expanded=false;
+    view=name;room.dataset.view=name;
+    const sorting=name==='fixtures'||name==='overlay';
+    order.hidden=!sorting;
+    inspect.hidden=!(name==='gpw'||(name==='fixtures'&&!latest));
+    inspect.setAttribute('aria-pressed',String(expanded));
+    inspect.textContent=expanded?'Back to video':'Inspect';
+    $('highest').setAttribute('aria-pressed',String(!latest));
+    $('latest').setAttribute('aria-pressed',String(latest));
+    room.dataset.order=latest?'latest':'highest';
+    room.classList.toggle('detail',detail());
+    $('aux').hidden=order.hidden&&inspect.hidden;
     for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.view===name));
-    const clean=name==='clean',wide=room.classList.contains('wide');
-    $('meterView').hidden=name!=='fixtures';
-    $('focusView').hidden=name!=='gpw';
-    film.controls=clean&&!wide;
-    dock.hidden=clean&&!wide;
-    $('waiting').hidden=clean||!!score;
-    if(!clean&&!score)readScore();
+    $('meterView').hidden=!scrollView();
+    $('focusView').hidden=!(view==='gpw'&&expanded);
+    inset.hidden=true;
+    film.controls=false;
+    dock.hidden=false;
+    $('waiting').hidden=!needData()||!!score;
+    if(needData()&&!score)readScore();
     if(name==='fixtures')list.scrollTop=0;
     last=current=-2;
-    playback();
+    if(videoFrame!=null)film.cancelVideoFrameCallback(videoFrame);
+    if(needData()&&film.requestVideoFrameCallback)videoFrame=film.requestVideoFrameCallback(byFrame);
+    fit();playback();
   }
   for(const b of choices)b.onclick=()=>choose(b.dataset.view);
   function wake(){
     clearTimeout(hide);room.classList.remove('idle');
-    if(view==='clean'&&room.classList.contains('wide')&&!film.paused)
+    if(!detail()&&room.classList.contains('wide')&&!film.paused)
       hide=setTimeout(()=>room.classList.add('idle'),2400);
   }
   for(const e of ['pointermove','pointerdown','focusin','keydown'])room.addEventListener(e,wake);
@@ -482,10 +629,11 @@ function setupViews(meta,decode){
   film.addEventListener('volumechange',volume);volume();
   for(const e of ['playing','pause','ended','play'])film.addEventListener(e,playback);
   for(const e of ['loadedmetadata','seeking','seeked','durationchange'])film.addEventListener(e,refresh);
-  film.addEventListener('timeupdate',()=>render(false));
+  film.addEventListener('timeupdate',()=>{if(!film.requestVideoFrameCallback||!needData())render(false)});
   const observer=new ResizeObserver(refresh);
   observer.observe(list);observer.observe($('timeline'));
   window.addEventListener('resize',refresh);
+  choose('clean');
 }
 
 async function openFilm() {
@@ -527,24 +675,26 @@ async function openFilm() {
       } finally {clearTimeout(limit);}
     }
   }
-  const meta=JSON.parse(new TextDecoder().decode(await decode(0)));
+  const meta=JSON.parse(new TextDecoder().decode(await decode('angles-v2')));
   byId('title').textContent=meta.title;
   byId('place').textContent=meta.subtitle;
   byId('place').hidden=false;
   document.title=meta.title+' · Phantos';
-  save.download='Phantos - '+meta.title+'.mp4';
+  save.download='Phantos - '+meta.title+' - Four views.mp4';
   film.setAttribute('aria-label',meta.title+' · '+meta.subtitle);
   // Keep controls available even on devices that defer metadata until a tap.
   film.hidden=false;
   setupViews(meta,decode);
-  decode('poster').then(data=>{film.poster=URL.createObjectURL(new Blob([data],{type:'image/jpeg'}));}).catch(()=>{});
+  byId('lite').onclick=()=>location.assign('compact.html'+location.hash);
+  byId('lite').hidden=false;
+
   const blocks=new Map();
   const load=i=>{
     const old=blocks.get(i);
     blocks.delete(i);
-    const task=old || decode(i+1).then(data=>new Blob([data]));
+    const task=old || decode('angle2-'+(i+1)).then(data=>new Blob([data]));
     blocks.set(i,task);
-    if(blocks.size>3)blocks.delete(blocks.keys().next().value);
+    if(blocks.size>5)blocks.delete(blocks.keys().next().value);
     task.catch(()=>{if(blocks.get(i)===task)blocks.delete(i);});
     return task;
   };
@@ -577,6 +727,7 @@ async function openFilm() {
   function attach(url,mode) {
     clearTimeout(timer);
     source=mode;
+    byId('tools').hidden=false;
     film.src=url;
     film.load();
     play.hidden=false;
@@ -604,7 +755,7 @@ async function openFilm() {
         pieces[i]=await load(i);
         if(failed)return;
         progress.value++;
-        status('Loading MP4 · '+Math.round(progress.value*100/meta.chunks)+'%');
+        status('Loading four views · '+Math.round(progress.value*100/meta.chunks)+'%');
       }
     }
     try{
@@ -647,6 +798,7 @@ async function openFilm() {
   });
   play.onclick=()=>{
     watch();
+    if(!film.src){status('Preparing video…');return}
     const startingSource=film.currentSrc || film.src;
     film.play().catch(error=>{
       if(building || startingSource!==film.src || error.name==='AbortError')return;
@@ -658,7 +810,7 @@ async function openFilm() {
     if(!('serviceWorker' in navigator) || !window.ReadableStream || location.search.includes('file=1'))return false;
     const sw=navigator.serviceWorker;
     const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
-    const worker=new URL('ranges.js',location.href);
+    const worker=new URL('ranges-v2.js',location.href);
     await sw.register(worker.href,{scope:'./'});
     const start=Date.now();
     while(!sw.controller || sw.controller.scriptURL!==worker.href){
@@ -676,11 +828,11 @@ async function openFilm() {
     });
     return token;
   }
-  status('Opening video…');
+  status('Opening four views…');
   const token=await Promise.race([stream().catch(()=>false),sleep(4000).then(()=>false)]);
   if(token){
     prepare.hidden=false;
-    attach('film.mp4?session='+token,'stream');
+    attach('angles-v2.mp4?session='+token,'stream');
   }else await full(true);
 }
 openFilm().catch(()=>fail('Couldn’t open this screening. Check the full link and retry.'));
