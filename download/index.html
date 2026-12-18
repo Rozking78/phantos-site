@@ -55,6 +55,11 @@ button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}.sub{color:#a6b6be
 <noscript>Enable JavaScript to check availability and sign the licence agreement, or email support@rocshopav.com.</noscript>
 <form id="sign" hidden>
 <label>Email address<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
+<div id="customer" hidden>
+<label>Country<input name="country" required autocomplete="country-name" maxlength="100" placeholder="Country of residence or business"></label>
+<label>Industry<input name="industry" required maxlength="100" list="industries" placeholder="Select or type your industry"></label>
+<datalist id="industries"><option value="Live music and touring"><option value="Theatre"><option value="Corporate events"><option value="Broadcast and film"><option value="House of worship"><option value="Education"><option value="Rental and production"><option value="Venue operations"><option value="Systems integration"></datalist>
+</div>
 <div id="survey" hidden>
 <h2>About your work</h2>
 <label>Where will you use Phantos?
@@ -82,12 +87,12 @@ const choice=new URLSearchParams(location.search).get('mode');
 const mode=['paid','owner'].includes(choice)?choice:'demo';
 $(mode).setAttribute('aria-current','page');
 const paid=mode==='paid', demo=mode==='demo', form=$('sign');
-$('description').textContent=paid?'One payment of $299 USD plus applicable tax covers one system, with unlimited Macs in the same session and updates through v1.x. No subscription. Use the same email at Paddle checkout. We email your key, usually within a day. Unactivated keys are refundable within 30 days. Activated keys are final except where required by law.':demo?'The free demo includes unlimited patching, PN and PreViz. External lighting is limited to one active universe across sACN and Art-Net combined. Other device output goes to the first two physical devices patched, regardless of fixture count.':'Use the email address and transaction ID from your Paddle purchase. There is no additional charge.';
+$('description').textContent=paid?'US sales only. One payment of $299 USD plus applicable tax covers one system, with unlimited Macs in the same session and updates through v1.x. No subscription. Use the same email at Paddle checkout. We email your key, usually within a day. Unactivated keys are refundable within 30 days. Activated keys are final except where required by law.':demo?'The free demo includes unlimited patching, PN and PreViz. External lighting is limited to one active universe across sACN and Art-Net combined. Other device output goes to the first two physical devices patched, regardless of fixture count.':'Use the email address and transaction ID from your Paddle purchase. There is no additional charge.';
 function show(id,visible){
  $(id).hidden=!visible;
  $(id).querySelectorAll('input,select').forEach(el=>el.disabled=!visible);
 }
-show('survey',demo);show('receipt',mode==='owner');
+show('customer',paid);show('survey',demo);show('receipt',mode==='owner');
 fetch(root+'/api/availability',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(({version})=>{
  const pending=!version;
  $('status').textContent=version?'Installer available · Phantos '+version:paid?'The next installer is being prepared. You can purchase a key now, but there is no installer to download today.':demo?'The next installer is being prepared. Sign up below for one email with your download link and release notes.':'The next installer is being prepared. Please check back soon.';
