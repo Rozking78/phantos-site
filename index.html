@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Phantos runs lighting, media and cameras from one macOS console: DMX, sACN and Art-Net output, media playback and NDI, per-channel merge across nodes. Full licence $299. Free demo coming soon.">
+<meta name="description" content="Phantos runs lighting, media and cameras from one macOS console: DMX, sACN and Art-Net output, media playback and NDI, per-channel merge across nodes. Full licence $299. Free demo with limited external output.">
 <meta property="og:title" content="Phantos — lighting and media control for macOS">
-<meta property="og:description" content="Lights, media, cameras — one console on a laptop. Full licence $299. Free demo coming soon.">
+<meta property="og:description" content="Lights, media, cameras — one console on a laptop. Full licence $299. Free demo with limited external output.">
 <meta property="og:image" content="https://phantos.io/img/command-dmx-beam.jpg">
 <meta property="og:url" content="https://phantos.io/">
 <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
 <style>
   :root{
     --ground:#0B0E12; --panel:#12171D; --ink:#EAF0EE; --dim:#9FB0B4;
-    --rule:#1E262E; --cy:#3FD8C8; --am:#E8A13C; --mute:#6B7A80;
+    --rule:#1E262E; --cy:#3FD8C8; --am:#E8A13C; --mute:#92A2A8;
     --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
     --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   }
@@ -38,8 +38,6 @@
   h1 em{font-style:normal;color:var(--cy)}
   .lede{font-size:clamp(17px,2vw,22px);color:var(--dim);max-width:60ch;margin:0 0 34px}
   .lede strong{color:var(--ink)}
-  /* Waitlist — the third, low-friction door. The other two (apply with an NDA, or pay $299) both
-     ask a lot on a first visit; this asks for an email and promises one message. */
   .wl{border:1px solid var(--rule);background:var(--panel);padding:clamp(22px,4vw,34px);margin:8px 0 6px}
   .wl h3{font-family:var(--mono);font-size:clamp(18px,2.6vw,23px);margin:0 0 8px;letter-spacing:-.01em}
   .wl p{color:var(--dim);margin:0 0 18px;max-width:56ch}
@@ -102,6 +100,10 @@
     .hero > *:nth-child(4){animation-delay:.18s}.hero > *:nth-child(5){animation-delay:.24s}
     @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   }
+.cta,nav a,.eyebrow{text-transform:none;letter-spacing:.02em}
+  .hero{padding-top:clamp(38px,7vh,82px)}h1{font:600 clamp(36px,6vw,66px)/1.1 var(--sans);letter-spacing:-.035em}
+  .founding{border-color:var(--rule)}.founding .eyebrow{color:var(--cy)}
+  @media(max-width:620px){header .wrap{flex-wrap:wrap;gap:14px}nav a,nav a.navcta{margin:0 12px 0 0}nav a{display:inline-block}.cta{letter-spacing:normal}}
 </style>
 <!-- Paddle checkout. phantos.io is the account's DEFAULT PAYMENT LINK: the Worker's /buy creates a transaction and
      sends the buyer here with ?_ptxn=<id>; Paddle.js sees it and opens the checkout on arrival. The token below is a
@@ -116,7 +118,7 @@
         eventCallback: function (ev) {
           if (ev && ev.name === 'checkout.completed') {
             var n = document.getElementById('buy-note');
-            if (n) n.textContent = 'Thank you. Your founding licence is on its way — a person mints it and emails it to you, usually within a day.';
+            if (n) n.textContent = 'Thank you. We will email your licence key, usually within a day.';
             if (history && history.replaceState) history.replaceState(null, '', '/#founding');
           }
         }
@@ -136,7 +138,7 @@
   "processorRequirements": "Apple Silicon",
   "url": "https://phantos.io/",
   "image": "https://phantos.io/img/command-dmx-beam.jpg",
-  "description": "Show control for macOS. Lights, media and cameras on one console, merged per channel \u2014 a laptop instead of a rack.",
+  "description": "Show control for macOS. Lights, media and cameras on one console, merged per channel \u2014 with live preview.",
   "releaseNotes": "https://phantos-beta.rozking.workers.dev/releases",
   "author": {
     "@type": "Organization",
@@ -154,7 +156,7 @@
     "name": "Founding licence",
     "description": "One-time purchase for one system. No subscription.",
     "availability": "https://schema.org/InStock",
-    "url": "https://phantos-beta.rozking.workers.dev/buy"
+    "url": "https://phantos.io/download/?mode=paid"
   },
   "keywords": "lighting software, lighting design software, media server, media player, show control, DMX software, sACN, Art-Net, NDI, macOS lighting console, camera control, video wall",
   "alternateName": "Phantos show control"
@@ -168,140 +170,64 @@
 <header>
   <div class="wrap">
     <div class="logo">PHAN<b>TOS</b></div>
-    <nav>
-      <a href="#what">What it is</a>
-      <a href="#free">Free demo</a>
-      <a href="#founding">Founding</a>
-      <a class="navcta" href="/beta.html">Beta</a>
-    </nav>
+    <nav><a href="#what">Features</a><a href="#free">Compare</a><a class="navcta" href="/download/">Download</a></nav>
   </div>
 </header>
-
 <div class="wrap hero">
-  <div class="eyebrow">Cameras · switchers · lights · projectors · video walls — full licence $299</div>
-  <h1>Lights. Media. Cameras.<br><em>One merge.</em></h1>
-  <p class="lede">Phantos is a modular, nodal show-control system — a lighting console, media server,
-    and camera/switcher controller that <strong>work as one console</strong>.
-    Not five products glued together. One system, one truth, on the hardware you already own.</p>
-  <a class="cta" href="beta.html">Become a beta tester</a>
-  <a class="cta ghost" href="https://phantos-beta.rozking.workers.dev/buy?src=hero">Buy the founding licence — $299</a>
-  <div class="sub">macOS 26 · Apple Silicon · one-time purchase · free demo coming soon</div>
-
+  <div class="eyebrow">Phantos for macOS 26 · Apple Silicon</div>
+  <h1>Lighting, media and cameras<br><em>in one show file.</em></h1>
+  <p class="lede">Program cues, preview your lighting and control playback from your Mac. Connect more Macs to the same session as your rig grows.</p>
+  <a class="cta" href="/download/">Free demo</a>
+  <a class="cta ghost" href="/download/?mode=paid">Full licence · $299</a>
+  <div class="sub" id="availability">One system · Unlimited Macs in a session · One-time purchase</div>
   <figure class="shot" style="margin:56px 0 0">
     <video controls preload="metadata" poster="video/poster-v2.jpg" style="display:block;width:100%;height:auto" playsinline>
       <source src="video/phantos-genie-v2.mp4" type="video/mp4">
     </video>
-    <figcaption>MEET PHANTOS — 58 seconds. One tech, one genie, one seamless show.</figcaption>
+    <figcaption class="caption">A 58-second introduction to Phantos.</figcaption>
   </figure>
 
   <figure class="shot" style="margin:14px 0 0">
     <img src="img/command-dmx-beam.jpg" alt="Phantos Command mid-show: a magenta beam in the output preview, drawn live from the DMX the console is sending; preset tiles for intensity, position, colour, beam and gobo; groups; executors; programmer time; the command line" loading="lazy">
-    <figcaption><b>ALL OF THIS IS DMX.</b> The beam in the preview is not a video and not a render of a file — it is the light the console is sending at this instant, drawn live from the DMX frame. Every tile is a preset: intensity · position · colour · beam · gobo. Groups on the left, executors on the right, programmer time on the fader, one command line underneath. One screen, one show, one laptop.</figcaption>
+    <figcaption class="caption">Command previews the beam from the live DMX output.</figcaption>
   </figure>
 
   <div class="shots">
     <figure class="shot">
       <img src="img/command-ui.jpg" alt="The Phantos Command surface running a live stained-glass show — outputs, preset pools, gobos, groups, canvas preview and the command line" loading="eager">
-      <figcaption>THE REAL SURFACE — Command running a live show: outputs · presets · gobos · groups · canvas preview · one command line.</figcaption>
+      <figcaption class="caption">A show in Command with the canvas, presets and command line open.</figcaption>
     </figure>
     <figure class="shot">
       <img src="img/foh-decks.jpg" alt="A front-of-house desk running Phantos: laptop, two Stream Deck control surfaces and a monitor, mid-show" loading="lazy">
-      <figcaption>FOH, MID-SHOW — one laptop, two key decks. That's the rig.</figcaption>
+      <figcaption class="caption">A front-of-house setup with two control surfaces.</figcaption>
     </figure>
   </div>
 
-  <div class="merge"><b>CONSOLE</b> ── programmer · presets · executors · FX ──┐
-<b>MEDIA</b> ──── canvas · gobos · NDI · edge-blend ──────┤──▶ <i>ONE CONSOLE</i> ──▶ DMX · sACN · Art-Net · ATEM · VISCA · AW
-<b>CAMERAS</b> ── PTZ · switchers · tally ────────────────┘</div>
 </div>
-
-<section id="what">
-  <div class="wrap">
-    <div class="eyebrow">What it is</div>
-    <h2>Everything that&rsquo;s normally a separate purchase</h2>
-    <div class="grid">
-      <div class="card"><h3>Lighting console</h3><p>Programmer, presets, groups, executors, FX, align and fan — every source resolved as one. DMX, sACN, Art-Net.</p></div>
-      <div class="card"><h3>Media server</h3><p>Renders canvas to displays and NDI. Content, gobos, crossfades, warp and edge-blend, multi-node.</p></div>
-      <div class="card"><h3>Cameras, switchers, projectors, video walls</h3><p>PTZ cameras over VISCA and Panasonic AW. ATEM switchers. Projectors and video wall processors over Art-Net and sACN, Panasonic included. And every light on DMX, sACN and Art-Net — all from the same desk, and none of it fights the other.</p></div>
-      <div class="card"><h3>Voice control — works offline</h3><p>Speak console commands and they execute — on-device speech, no internet required, gated by an explicit safe word. Natural-language asks and deeper AI faculties are in development. AI never sits in the render path.</p></div>
-      <div class="card"><h3>Call it on comms</h3><p>Phantos rides its own intercom channel. Key the channel from your beltpack, call the cue like you&rsquo;d call it to an operator — end with the safe word and it executes. The headset you already wear is the console.</p></div>
-      <div class="card"><h3>Key decks + game controllers</h3><p>Stream Deck surfaces run native — command keypads, executor grids, encoder dials with live feedback. Pair a game controller and drive positions, PTZ and zoom with your thumbs.</p></div>
-    </div>
+<section id="what"><div class="wrap">
+  <h2>Working in Phantos</h2>
+  <div class="grid">
+    <div class="card"><h3>Lighting</h3><p>Patch fixtures, build presets and play cues from executors. Check your output in PreViz before sending it to the rig.</p></div>
+    <div class="card"><h3>Media</h3><p>Arrange video on a canvas, adjust projection and send playback to displays or NDI.</p></div>
+    <div class="card"><h3>Cameras and switchers</h3><p>Recall camera positions and control ATEM switchers alongside your lighting cues.</p></div>
   </div>
-</section>
-
-<section class="wrap" aria-labelledby="wl-h">
-  <div class=wl>
-    <h3 id="wl-h">Not ready to apply?</h3>
-    <p>The beta asks you to read two agreements and tell us about your rig — fair, but it is a lot for
-       a first visit. Leave an address instead and we will tell you when there is something to try.</p>
-    <form id="wlform" method="POST" novalidate
-          action="https://phantos-beta.rozking.workers.dev/api/notify-beta">
-      <input type="hidden" name="source" value="site-hero">
-      <input id="wlmail" type="email" name="email" required autocomplete="email"
-             placeholder="you@example.com" aria-label="Your email address">
-      <button id="wlbtn" type="submit">Keep me posted</button>
-    </form>
-    <p class="say" id="wlsay" role="status" aria-live="polite"></p>
-    <p class=fine>One email when it opens. Nothing else, and no list we sell or share.
-       Already sure? <a href="/beta.html">Apply for the beta</a>.</p>
-  </div>
-</section>
-<script>
-(function(){
-  var f=document.getElementById('wlform'), i=document.getElementById('wlmail'),
-      b=document.getElementById('wlbtn'), say=document.getElementById('wlsay');
-  function tell(msg, ok){ say.textContent=msg; say.className='say '+(ok?'ok':'bad'); }
-  f.addEventListener('submit', function(e){
-    e.preventDefault();
-    var email=(i.value||'').trim();
-    // Cheap client check only. The Worker validates properly; this just avoids a pointless round trip.
-    if(!email || email.indexOf('@')<1 || email.indexOf('.', email.indexOf('@'))<0){
-      tell('That does not look like an email address.', false); i.focus(); return;
-    }
-    b.disabled=true; tell('Adding you…', true);
-    fetch('https://phantos-beta.rozking.workers.dev/api/notify-beta', {
-      method:'POST', headers:{'content-type':'application/json'},
-      body: JSON.stringify({ email: email, source: 'site-hero' })
-    }).then(function(r){ return r.json().catch(function(){ return {}; }); })
-      .then(function(j){
-        if(j && j.ok){
-          // A duplicate is a success, not an error — and it must not send a second email.
-          f.style.display='none';
-          tell(j.state === 'already-listed'
-                ? 'You were already on the list — nothing more to do.'
-                : 'You are on the list. Check your inbox for a confirmation.', true);
-        } else {
-          b.disabled=false;
-          tell('That did not go through. Try again, or email support@rocshopav.com.', false);
-        }
-      })
-      .catch(function(){
-        b.disabled=false;
-        tell('Could not reach the server. Try again, or email support@rocshopav.com.', false);
-      });
-  });
-})();
-</script>
-
-
+</div></section>
 <section id="free">
   <div class="wrap">
-    <div class="eyebrow">Free demo · in development</div>
-    <h2>Free demo or $299 full licence</h2>
+    <h2>Compare the demo and full licence</h2>
     <div class="scroll">
       <table>
         <tr><th>Capability</th><th>Free demo</th><th>Full licence · $299</th></tr>
-        <tr><td>Programming — CLI, presets, groups, executors, FX, align/fan</td><td class="f">FULL</td><td>full</td></tr>
-        <tr><td>Patch, profiles, fixture library</td><td class="f">FULL</td><td>full</td></tr>
-        <tr><td>Save and load shows</td><td class="f">FULL</td><td>full</td></tr>
-        <tr><td>Media render to display and NDI</td><td class="f">FULL</td><td>full</td></tr>
-        <tr><td>Multi-node sessions</td><td class="f">FULL</td><td>full</td></tr>
+        <tr><td>Programming — CLI, presets, groups, executors, FX, align/fan</td><td class="f">Full</td><td>Full</td></tr>
+        <tr><td>Patch, profiles, fixture library</td><td class="f">Full</td><td>Full</td></tr>
+        <tr><td>Save and load shows</td><td class="f">Full</td><td>Full</td></tr>
+        <tr><td>Media render to display and NDI</td><td class="f">Full</td><td>Full</td></tr>
+        <tr><td>Macs in one session</td><td class="f">Unlimited</td><td>Unlimited</td></tr>
         <tr><td>DMX / sACN / Art-Net output</td><td class="gate">1 active universe total</td><td>unlimited</td></tr>
         <tr><td>Device control — ATEM, VISCA, AW cameras</td><td class="gate">First 2 devices patched</td><td>unlimited</td></tr>
       </table>
     </div>
-    <p class="foot-note">The demo will let you patch as many fixtures as you need and save complete shows.
+    <p class="foot-note">In the demo, you can patch as many fixtures as you need and save complete shows.
       You can send one DMX universe to external lighting across sACN and Art-Net combined.
       For other equipment, the first two physical devices you patch get output.
       Multiple fixtures on one device count once. PN and PreViz remain unlimited.</p>
@@ -311,42 +237,15 @@
 <section id="founding">
   <div class="wrap">
     <div class="founding">
-      <div class="eyebrow">Founding customer programme</div>
-      <h2 style="margin-top:6px">Full licence · <span class="price" style="font-size:1em;margin:0">$299</span></h2>
-      <p class="lede" style="margin-bottom:24px">One licence covers the <strong>whole system</strong> —
-        every Command surface, every Light renderer, every node on your rig. Perpetual licence,
-        including updates through v1.x. You pay once. There is no subscription.
-        <strong>Nobody who buys after you ever pays less than you did.</strong>
-        We welcome your feedback and fixture list.</p>
-      <a class="cta" href="https://phantos-beta.rozking.workers.dev/buy?src=site">Buy the founding licence — $299</a>
-      <a class="cta ghost" href="mailto:support@rocshopav.com?subject=Phantos%20founding%20customer">Talk to the builder</a>
-      <div id="buy-note" class="sub">Secure checkout by Paddle, our merchant of record — card, Apple Pay or PayPal. Your licence key is minted by a person and emailed to you, usually within a day. Unactivated keys are refundable within 30 days. Activated keys are final except where law requires otherwise. <a href="/refunds.html">Refund policy</a></div>
-      <div class="sub">You’ll be talking to the person who wrote it — a working LD who runs Phantos on real shows.</div>
-      <form id="fw" style="margin-top:26px;display:flex;gap:10px;flex-wrap:wrap" onsubmit="return fwSubmit(event)">
-        <input id="fw-email" type="email" required placeholder="you@venue.com"
-               style="flex:1;min-width:220px;padding:13px 14px;background:#0A0D11;border:1px solid var(--rule);color:var(--ink);font-family:var(--sans);font-size:15px">
-        <button class="cta ghost" style="margin-left:0" type="submit">Tell me before the price rises</button>
-        <div id="fw-note" class="sub" style="width:100%;margin-top:8px">Not ready to buy today? Leave your email and you’ll hear a week before every price rise. Nothing else, ever.</div>
-      </form>
-      <script>
-      async function fwSubmit(e){
-        e.preventDefault();
-        const note = document.getElementById('fw-note'), email = document.getElementById('fw-email').value;
-        note.textContent = 'One second…';
-        try {
-          const r = await fetch('https://phantos-beta.rozking.workers.dev/api/notify-founders', {
-            method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({email, source:'founding-card'})});
-          const j = await r.json();
-          note.textContent = j.ok ? (j.state==='already-listed' ? 'You’re already on the list — you’ll hear from us.' : 'On the list. You’ll hear the moment founders checkout opens.') : ('Hmm: ' + (j.error||'try again'));
-          if (j.ok) document.getElementById('fw-email').value='';
-        } catch(_) { note.textContent = 'Could not reach the list just now — email support@rocshopav.com and we’ll add you by hand.'; }
-        return false;
-      }
-      </script>
+      <h2>One system · $299</h2>
+      <p class="lede">A perpetual licence covers one system and every Mac in its session. Updates through v1.x are included. There’s no subscription.</p>
+      <a class="cta" href="/download/?mode=paid">Review licence and buy</a>
+      <a class="cta ghost" href="/download/">Free demo</a>
+      <p id="buy-note" class="sub">Both options use the same <a href="/eula.html">licence agreement</a>. Paddle handles payment. We email your key, usually within a day.</p>
+      <p class="sub">Unactivated keys are refundable within 30 days. Activated keys are final except where required by law. <a href="/refunds.html">Refund policy</a></p>
     </div>
   </div>
 </section>
-
 <footer>
   <div class="wrap">
     <div>© 2026 Harmonious Technical Designs LLC · Mount Holly, NJ</div>
