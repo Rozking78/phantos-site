@@ -30,6 +30,7 @@
   .sub{font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:6px}
   footer{border-top:1px solid var(--rule);padding:26px 0;font-family:var(--mono);font-size:12.5px;color:var(--mute)}
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1080px}
+  header nav a+a{margin-left:18px}
 </style>
 <link rel="canonical" href="https://phantos.io/privacy.html">
 </head>
@@ -41,7 +42,7 @@
 <main><div class="wrap">
   <div class="eyebrow">Legal</div>
   <h1>Privacy Policy</h1>
-  <div class="sub">Harmonious Technical Designs LLC · Updated December 17, 2026</div>
+  <div class="sub">Harmonious Technical Designs LLC · Updated December 24, 2026</div>
 
   <p>Phantos is built to run your show <strong>locally</strong>. That design is also its privacy
   policy: your shows, fixtures, media, and control data live on your machines and are
@@ -49,13 +50,22 @@
 
   <h2>What the software sends</h2>
   <ul>
-    <li><strong>Licence verification: nothing.</strong> Keys verify offline, on your machine.
-    The software does not phone home to run.</li>
+    <li><strong>Free demo:</strong> no key, and no licence check-in.</li>
+    <li><strong>Licence check-in:</strong> your key is verified on your Mac, without our servers.
+    When a key is installed, the Launcher also sends us a short check-in each time it starts: the
+    licence ID, which is made from the licence holder's name, an ID for that Mac, the type of licence
+    and its end date if it has one, and the app version. We store this with the IP address, the time and a count.
+    It shows us how many Macs use a key. A full licence never depends on it: without
+    internet the check-in is skipped and Phantos runs as before.</li>
     <li><strong>Update check:</strong> the launcher may check our releases page for a newer
-    version — a standard web request, at most daily, carrying no personal data. It
-    fails silently offline; a venue with no internet loses nothing.</li>
-    <li><strong>Beta builds only:</strong> closed-beta builds may collect crash and diagnostic
-    reports as described in the licence agreement. Retail builds do not.</li>
+    version, at most once a day. This is a standard web request, so the server sees your
+    IP address. Without internet it is skipped.</li>
+    <li><strong>Crash and diagnostic reports:</strong> the software sends none by itself. If you send
+    us logs by email, we use them to find the problem.</li>
+    <li><strong>AI and voice features:</strong> if you use an AI provider, the text you type or speak and
+    information about your rig and show go to that provider under its terms, not to us. Speech is turned into
+    text on your Mac where macOS supports it, otherwise by Apple. See sections 7 and 8 of
+    the <a href="/eula.html">licence agreement</a>.</li>
   </ul>
 
   <h2>What this website collects</h2>
