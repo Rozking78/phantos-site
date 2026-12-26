@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Get the free Phantos demo or buy the full licence for $299. macOS 26, Apple Silicon.">
-<title>Phantos · Download and licensing</title>
+<meta name="description" content="Download the free Phantos lighting software demo for Apple silicon Macs running macOS 26. Save shows, preview in 3D and run one DMX universe. Full licence $299.">
+<title>Download Phantos for Mac | Free DMX Lighting Demo &amp; Licence</title>
 <link rel="canonical" href="https://phantos.io/download/">
 <style>
   :root{
@@ -52,7 +52,7 @@ button{cursor:pointer}button:disabled{opacity:.55;cursor:wait}.sub{color:#a6b6be
 <div class="eyebrow">macOS 26 · Apple Silicon</div>
 <h1>Get Phantos</h1>
 <div class="choices"><a id="demo" href="/download/">Free demo</a><a id="paid" href="?mode=paid">Buy · $299</a><a id="owner" href="?mode=owner">I have a licence</a></div>
-<p id="description"></p>
+<p id="description">The free demo includes show saving, unlimited patching, PN and 3D lighting previews in PreViz. External lighting is limited to one active universe across sACN and Art-Net combined. Other device output goes to the first two physical devices patched, regardless of fixture count. <a href="/#free">Compare the demo and full licence</a>.</p>
 <div class="note" id="status" role="status">Checking installer availability…</div>
 <noscript>Enable JavaScript to check availability and sign the licence agreement, or email support@rocshopav.com.</noscript>
 <form id="sign" hidden>
@@ -90,7 +90,7 @@ const choice=new URLSearchParams(location.search).get('mode');
 const mode=['paid','owner'].includes(choice)?choice:'demo';
 $(mode).setAttribute('aria-current','page');
 const paid=mode==='paid', demo=mode==='demo', form=$('sign');
-$('description').textContent=paid?'US sales only. One payment of $299 USD plus applicable tax covers one system, with unlimited Macs in the same session and updates through v1.x. No subscription. Use the same email at Paddle checkout. We email your key, usually within a day. Unactivated keys are refundable within 30 days. Activated keys are final except where required by law.':demo?'The free demo includes unlimited patching, PN and PreViz. External lighting is limited to one active universe across sACN and Art-Net combined. Other device output goes to the first two physical devices patched, regardless of fixture count.':'Use the email address and transaction ID from your Paddle purchase. There is no additional charge.';
+if(!demo) $('description').textContent=paid?'US sales only. One payment of $299 USD plus applicable tax covers one system, with unlimited Macs in the same session and updates through v1.x. No subscription. Use the same email at Paddle checkout. We email your key, usually within a day. Unactivated keys are refundable within 30 days. Activated keys are final except where required by law.':'Use the email address and transaction ID from your Paddle purchase. There is no additional charge.';
 function show(id,visible){
  $(id).hidden=!visible;
  $(id).querySelectorAll('input,select').forEach(el=>el.disabled=!visible);
