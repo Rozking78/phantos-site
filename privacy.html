@@ -42,7 +42,7 @@
 <main><div class="wrap">
   <div class="eyebrow">Legal</div>
   <h1>Privacy Policy</h1>
-  <div class="sub">Harmonious Technical Designs LLC · Updated December 24, 2026</div>
+  <div class="sub">Harmonious Technical Designs LLC · Updated December 26, 2026</div>
 
   <p>Phantos is built to run your show <strong>locally</strong>. That design is also its privacy
   policy: your shows, fixtures, media, and control data live on your machines and are
@@ -57,9 +57,15 @@
     and its end date if it has one, and the app version. We store this with the IP address, the time and a count.
     It shows us how many Macs use a key. A full licence never depends on it: without
     internet the check-in is skipped and Phantos runs as before.</li>
-    <li><strong>Update check:</strong> the launcher may check our releases page for a newer
-    version, at most once a day. This is a standard web request, so the server sees your
-    IP address. Without internet it is skipped.</li>
+    <li><strong>Update check:</strong> the Launcher asks our download server for a newer version by itself
+    at most once a day, whenever you press Check for Updates, and during an update. This is a standard web
+    request, so the server sees your IP address. Without internet it is skipped. Versions up to 0.9.99 ask
+    our releases page on GitHub instead.</li>
+    <li><strong>Update inside the Launcher:</strong> nothing is loaded before you press Update. The first time,
+    and again when the licence agreement has changed or our server no longer accepts the reference number, the
+    Launcher asks for your name and email address. It sends them to us with the version of the agreement, as the
+    form on this website does. We record the time and the current Phantos version with them. It keeps a reference
+    number on your Mac and sends it with the download, so that our server knows the agreement is signed.</li>
     <li><strong>Crash and diagnostic reports:</strong> the software sends none by itself. If you send
     us logs by email, we use them to find the problem.</li>
     <li><strong>AI and voice features:</strong> if you use an AI provider, the text you type or speak and
@@ -70,7 +76,7 @@
 
   <h2>What this website collects</h2>
   <p>GitHub Pages hosts the site. Cloudflare provides traffic analytics, download hosting and form processing. Hosting providers may keep standard access logs.</p>
-  <p>When you sign the licence agreement, we record your typed name, email, licence choice, agreement version, acceptance time and reference number. For a purchase, we also collect country and industry and link these details to your order. For downloads we also record the build version. We use the demo survey to understand your work, equipment and priorities. If you request the upcoming demo, we email one download link and release notes when it is ready. This records your agreement and does not subscribe you to marketing.</p>
+  <p>When you sign the licence agreement on this website or in the Launcher, we record your typed name, email, licence choice, agreement version, acceptance time and reference number. For a purchase, we also collect country and industry and link these details to your order. For downloads we also record the build version. We use the demo survey to understand your work, equipment and priorities. If you request the upcoming demo, we email one download link and release notes when it is ready. This records your agreement and does not subscribe you to marketing.</p>
     <h2>Email and purchases</h2>
   <p>If you email us, we use your address to reply and to administer your licence —
   nothing else. We do not sell or share customer information. Purchases are processed
