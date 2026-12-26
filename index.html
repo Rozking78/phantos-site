@@ -6,7 +6,10 @@
 <meta name="description" content="Phantos runs lighting, media and cameras from one macOS console: DMX, sACN and Art-Net output, media playback and NDI, per-channel merge across nodes. Full licence $299. Free demo with limited external output.">
 <meta property="og:title" content="Phantos — lighting and media control for macOS">
 <meta property="og:description" content="Lights, media, cameras — one console on a laptop. Full licence $299. Free demo with limited external output.">
-<meta property="og:image" content="https://phantos.io/img/command-dmx-beam.jpg">
+<meta property="og:image" content="https://phantos.io/img/command-100-wall-purple.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1004">
+<meta property="og:image:alt" content="Phantos Command with a purple video wall and matching stage lights in the preview.">
 <meta property="og:url" content="https://phantos.io/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -56,12 +59,24 @@
   .cta:hover{filter:brightness(1.1);text-decoration:none}
   .cta.ghost{background:transparent;color:var(--cy);border:1px solid var(--cy);margin-left:14px}
   .sub{font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:14px}
-  /* real-surface shots */
-  .shots{display:grid;gap:14px;grid-template-columns:2fr 1fr;margin:14px 0 0;align-items:stretch}
+  /* Command gallery. The native radio group works with touch and arrow keys, even with scripting off. */
+  .gallery{margin:40px 0 18px;padding:0;min-width:0;border:0}
+  .gallery legend{padding:0;margin-bottom:10px}
+  .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .choices input{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+  .choices label{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 2px;min-height:44px;
+                 color:var(--dim);background:var(--panel);border:1px solid var(--rule);cursor:pointer;font:500 14px var(--sans)}
+  .choices label::before{content:"";background:var(--swatch);width:10px;height:10px;border-radius:50%}
+  .choices label:hover,.choices input:checked + label{border-color:var(--cy);color:var(--ink)}
+  .choices input:checked + label{background:#102927;box-shadow:inset 0 -2px var(--cy)}
+  .choices input:focus-visible + label{outline:2px solid var(--ink);outline-offset:2px}
   .shot{margin:0;border:1px solid var(--rule);background:#0A0D11;padding:10px;display:flex;flex-direction:column;gap:8px}
-  .shot img{display:block;width:100%;height:100%;object-fit:cover;min-height:0}
-  .shot figcaption{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.04em}
-  @media (max-width:700px){.shots{grid-template-columns:1fr}}
+  .shot img,.shot video{display:block;width:100%;height:auto}
+  .shot figcaption{font-size:14px;color:var(--dim)}
+  .choices .shot{display:none;grid-column:1/-1;min-width:0}
+  .choices .shot a{cursor:zoom-in}
+  #purple:checked ~ .purple,#orange:checked ~ .orange,#movers:checked ~ .movers,#layers:checked ~ .layers{display:flex}
+  @media (max-width:620px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choices label{font-size:13px}}
   @media (max-width:700px){
     header .wrap{flex-wrap:wrap;gap:8px 0}
     nav a{margin-left:0;margin-right:18px}
@@ -137,7 +152,7 @@
   "operatingSystem": "macOS 26",
   "processorRequirements": "Apple Silicon",
   "url": "https://phantos.io/",
-  "image": "https://phantos.io/img/command-dmx-beam.jpg",
+  "image": "https://phantos.io/img/command-100-wall-purple.jpg",
   "description": "Show control for macOS. Lights, media and cameras on one console, merged per channel \u2014 with live preview.",
   "author": {
     "@type": "Organization",
@@ -179,28 +194,49 @@
   <a class="cta" href="/download/">Free demo</a>
   <a class="cta ghost" href="/download/?mode=paid">Full licence · $299</a>
   <div class="sub" id="availability">One system · Unlimited Macs in a session · One-time purchase</div>
-  <figure class="shot" style="margin:56px 0 0">
-    <video controls preload="metadata" poster="video/poster-v2.jpg" style="display:block;width:100%;height:auto" playsinline>
+  <fieldset class="gallery">
+    <legend class="eyebrow">Explore Command</legend>
+    <div class="choices">
+      <input type="radio" name="command-view" id="purple" checked>
+      <label for="purple" style="--swatch:#b785ff">Purple wall</label>
+      <input type="radio" name="command-view" id="orange">
+      <label for="orange" style="--swatch:#ffa640">Orange wall</label>
+      <input type="radio" name="command-view" id="movers">
+      <label for="movers" style="--swatch:#f5f5ff">Moving lights</label>
+      <input type="radio" name="command-view" id="layers">
+      <label for="layers" style="--swatch:#72b6ff">Video layers</label>
+      <figure class="shot purple">
+        <a href="img/command-100-wall-purple.jpg" aria-label="Open the full-size screenshot of the purple wall">
+          <img src="img/command-100-wall-purple.jpg" width="1600" height="1004" alt="Purple waves fill the wall behind the performer in Command. The Purple lights and picture preset is highlighted." fetchpriority="high">
+        </a>
+        <figcaption>Preset 4.12 turns the eight lights and the video layer purple. The stage preview shows the wall behind the performer.</figcaption>
+      </figure>
+      <figure class="shot orange">
+        <a href="img/command-100-wall-orange.jpg" aria-label="Open the full-size screenshot of the orange wall">
+          <img src="img/command-100-wall-orange.jpg" width="1600" height="1004" alt="A wide view of the stage with orange waves on the wall and orange light on the floor.">
+        </a>
+        <figcaption>Preset 4.11 gives the same group an orange look. The wide view shows where the light falls on the stage.</figcaption>
+      </figure>
+      <figure class="shot movers">
+        <a href="img/command-100-movers.jpg" aria-label="Open the full-size screenshot of moving lights">
+          <img src="img/command-100-movers.jpg" width="1600" height="1004" alt="Six white beams meet on the performer. The Movers group is selected and the dimmer is visible on the right.">
+        </a>
+        <figcaption>Six moving lights point at one performer. Select the Movers group to adjust them together.</figcaption>
+      </figure>
+      <figure class="shot layers">
+        <a href="img/command-100-video-layers.jpg" aria-label="Open the full-size screenshot of video layers">
+          <img src="img/command-100-video-layers.jpg" width="1600" height="1004" alt="Two viewers in Command show the stage above a white ring over diagonal blue lines.">
+        </a>
+        <figcaption>The lower viewer shows a white ring playing over moving blue lines. Each clip has its own cue list.</figcaption>
+      </figure>
+    </div>
+  </fieldset>
+  <figure class="shot">
+    <video controls preload="metadata" poster="video/intro-stage.jpg" width="1280" height="720" playsinline>
       <source src="video/phantos-genie-v2.mp4" type="video/mp4">
     </video>
-    <figcaption class="caption">A 58-second introduction to Phantos.</figcaption>
+    <figcaption>A 58-second introduction to Phantos.</figcaption>
   </figure>
-
-  <figure class="shot" style="margin:14px 0 0">
-    <img src="img/command-dmx-beam.jpg" alt="Phantos Command: a magenta beam in the output preview; preset tiles for intensity, position, colour, beam and gobo; groups; executors; programmer time; the command line" loading="lazy">
-    <figcaption class="caption">The output preview in Command, with presets, groups and faders around it.</figcaption>
-  </figure>
-
-  <div class="shots">
-    <figure class="shot">
-      <img src="img/command-ui.jpg" alt="Phantos Command with a stained-glass show open: outputs, preset pools, gobos, groups, canvas preview and the command line" loading="eager">
-      <figcaption class="caption">A show in Command with the canvas, presets and command line open.</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="img/foh-decks.jpg" alt="Command on a portable screen with two key-and-dial control surfaces in front and a second monitor behind" loading="lazy">
-      <figcaption class="caption">Command with two control surfaces and a second screen.</figcaption>
-    </figure>
-  </div>
 
 </div>
 <section id="what"><div class="wrap">
@@ -248,6 +284,7 @@
 <footer>
   <div class="wrap">
     <div>© 2026 Harmonious Technical Designs LLC · Mount Holly, NJ<br><a href="https://ndi.video/">NDI®</a> is a registered trademark of Vizrt NDI AB.</div>
+    <div><a href="https://www.instagram.com/phantosconsole/">Instagram</a> · <a href="https://www.facebook.com/61586990020013/">Facebook</a> · <a href="https://www.youtube.com/@phantosconsole">YouTube</a></div>
     <div><a href="/eula.html">EULA</a> · <a href="/terms.html">Terms</a> · <a href="/refunds.html">Refunds</a> · <a href="/privacy.html">Privacy</a> · <a href="mailto:support@rocshopav.com">support@rocshopav.com</a></div>
   </div>
 </footer>
